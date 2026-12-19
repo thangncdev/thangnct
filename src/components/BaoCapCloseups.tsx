@@ -1,0 +1,1203 @@
+import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import {
+  ArrowLeft,
+  ExternalLink,
+  Heart,
+  CloudRain,
+  Sun,
+  Moon,
+  Sparkles,
+  Copy,
+  Check,
+  Send,
+  Wind,
+  Droplets,
+  ChevronLeft,
+  ChevronRight,
+  Scissors,
+  PhoneCall,
+} from 'lucide-react'
+import {
+  PROFILE,
+  PRODUCTS,
+  SOCIAL_LINKS,
+  RADIO_CHANNELS,
+  CALENDAR_QUOTES,
+  type RadioChannel,
+  type SocialLink,
+} from '../data/content'
+import type { ModalType } from '../scene/sceneUtils'
+import type { VietnameseDateInfo } from '../lib/lunarCalendar'
+import { VIETNAM_CITIES, type CityConfig, type SceneMood, type WeatherData } from '../lib/weather'
+import type { GuestbookEntry } from '../lib/firebase'
+import { soundEngine } from '../lib/soundEngine'
+import { SocialIcon } from './SocialIcons'
+
+interface BaoCapCloseupsProps {
+  activeModal: ModalType | null
+  onClose: () => void
+  likes: Record<string, number>
+  onLikeProduct: (productId: string) => void
+  radioPlaying: boolean
+  activeChannel: RadioChannel
+  rainAudio: boolean
+  onToggleRadio: () => void
+  onSelectChannel: (channel: RadioChannel) => void
+  onToggleRainAudio: () => void
+  dateInfo: VietnameseDateInfo
+  quoteIndex: number
+  onTearCalendar: () => void
+  weather: WeatherData
+  selectedCity: CityConfig
+  moodOverride: SceneMood | 'auto'
+  onSelectCity: (city: CityConfig) => void
+  onSelectMoodOverride: (mood: SceneMood | 'auto') => void
+  coffeeCount: number
+  guestbook: GuestbookEntry[]
+  isFirebaseLive: boolean
+  onCheersCoffee: () => void
+  onSubmitGuestbook: (name: string, message: string) => Promise<void>
+}
+
+export function BaoCapCloseups({
+  activeModal,
+  onClose,
+  likes,
+  onLikeProduct,
+  radioPlaying,
+  activeChannel,
+  rainAudio,
+  onToggleRadio,
+  onSelectChannel,
+  onToggleRainAudio,
+  dateInfo,
+  quoteIndex,
+  onTearCalendar,
+  weather,
+  selectedCity,
+  moodOverride,
+  onSelectCity,
+  onSelectMoodOverride,
+  coffeeCount,
+  guestbook,
+  isFirebaseLive,
+  onCheersCoffee,
+  onSubmitGuestbook,
+}: BaoCapCloseupsProps) {
+  // TV state
+  const [channelIdx, setChannelIdx] = useState(0)
+  const [staticBurstKey, setStaticBurstKey] = useState(0)
+
+  // Notebook state
+  const [bookSpread, setBookSpread] = useState<0 | 1>(0)
+  const [pageFlipDir, setPageFlipDir] = useState<1 | -1>(1)
+
+  // Calendar tear state
+  const [tornSheets, setTornSheets] = useState<{ id: number; quote: string }[]>([])
+
+  // Rotary phone state
+  const [dialAngle, setDialAngle] = useState(0)
+  const [dialingSocial, setDialingSocial] = useState<SocialLink | null>(null)
+  const [copiedEmail, setCopiedEmail] = useState(false)
+
+  // Tea / Guestbook state
+  const [guestName, setGuestName] = useState('')
+  const [guestMsg, setGuestMsg] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const [pourBursts, setPourBursts] = useState<number[]>([])
+
+  const selectedProduct = PRODUCTS[channelIdx % PRODUCTS.length]
+
+  const switchTvChannel = (nextIdx: number) => {
+    const normalized = (nextIdx + PRODUCTS.length) % PRODUCTS.length
+    soundEngine.playKnob()
+    soundEngine.playStatic(0.45)
+    setChannelIdx(normalized)
+    setStaticBurstKey((k) => k + 1)
+  }
+
+  const handleTurnBookPage = (nextSpread: 0 | 1) => {
+    if (nextSpread === bookSpread) return
+    soundEngine.playPageFlip()
+    setPageFlipDir(nextSpread > bookSpread ? 1 : -1)
+    setBookSpread(nextSpread)
+  }
+
+  const handleTear = () => {
+    const currentQuote = CALENDAR_QUOTES[quoteIndex % CALENDAR_QUOTES.length]
+    const sheetId = Date.now()
+    setTornSheets((prev) => [...prev.slice(-2), { id: sheetId, quote: currentQuote }])
+    onTearCalendar()
+    window.setTimeout(() => {
+      setTornSheets((prev) => prev.filter((s) => s.id !== sheetId))
+    }, 850)
+  }
+
+  const handleCopyEmail = () => {
+    soundEngine.playClick()
+    void navigator.clipboard.writeText(PROFILE.email)
+    setCopiedEmail(true)
+    window.setTimeout(() => setCopiedEmail(false), 1800)
+  }
+
+  const handleDialSocial = (social: SocialLink, digit: number) => {
+    soundEngine.playDial(digit)
+    setDialingSocial(social)
+    setDialAngle(52 + digit * 28)
+    window.setTimeout(() => setDialAngle(0), 340)
+    if (social.id === 'email') {
+      void navigator.clipboard.writeText(PROFILE.email)
+      setCopiedEmail(true)
+      window.setTimeout(() => setCopiedEmail(false), 2200)
+    }
+  }
+
+  const handlePourTea = () => {
+    const id = Date.now()
+    setPourBursts((p) => [...p, id])
+    soundEngine.playPour()
+    onCheersCoffee()
+    window.setTimeout(() => setPourBursts((p) => p.filter((x) => x !== id)), 1000)
+  }
+
+  const handleGuestSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!guestMsg.trim() || submitting) return
+    setSubmitting(true)
+    await onSubmitGuestbook(guestName, guestMsg)
+    setGuestMsg('')
+    setSubmitting(false)
+  }
+
+  const needlePos =
+    activeChannel.id === 'hanoi-rain' ? '34%' : activeChannel.id === 'saigon-night' ? '61%' : '84%'
+
+  return (
+    <AnimatePresence>
+      {activeModal && (
+        <motion.div
+          key="baocap-closeup-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          style={{ perspective: '1400px' }}
+          className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/58 p-3 backdrop-blur-[3px] sm:p-6"
+          onClick={onClose}
+        >
+          {/* Step-Back Game Button */}
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, x: -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -12 }}
+            transition={{ delay: 0.1 }}
+            onClick={(e) => {
+              e.stopPropagation()
+              onClose()
+            }}
+            className="hud-chip mb-3 inline-flex items-center gap-2 self-start rounded-full px-4 py-2 text-xs font-bold transition hover:brightness-105 active:scale-95 sm:ml-4"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>[ESC] Lùi lại góc phòng</span>
+          </motion.button>
+
+          {/* ================================================================= */}
+          {/* 1. TIVI ĐEN TRẮNG NEPTUN (WOOD-WALNUT + MONOCHROME CRT + STATIC)  */}
+          {/* ================================================================= */}
+          {activeModal === 'products' && (
+            <motion.div
+              key="closeup-tv"
+              initial={{ opacity: 0, scale: 0.76, y: 28 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.82, y: 20 }}
+              transition={{ duration: 0.44, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="wood-walnut relative flex max-h-[82vh] w-full max-w-4xl flex-col rounded-[26px] border-2 border-[#32190a] p-4 sm:p-6"
+            >
+              <div className="grid max-h-[72vh] flex-1 gap-4 md:grid-cols-12">
+                {/* Monochrome Curved CRT Screen */}
+                <div className="crt-screen relative flex flex-col overflow-hidden rounded-[22px] border-[6px] border-[#1b1510] md:col-span-9">
+                  <div className="crt-scan pointer-events-none absolute inset-0 z-20 opacity-40" />
+                  <div className="crt-vignette pointer-events-none absolute inset-0 z-20" />
+                  <div className="crt-glare pointer-events-none absolute inset-0 z-20" />
+
+                  {/* Static Snow Burst on Channel Switch */}
+                  {staticBurstKey > 0 && (
+                    <div
+                      key={staticBurstKey}
+                      className="tv-noise tv-static-burst pointer-events-none absolute inset-0 z-30"
+                    />
+                  )}
+
+                  {/* Broadcast Header Strip */}
+                  <div className="relative z-10 flex items-center justify-between border-b border-white/15 bg-black/35 px-4 py-2 font-mono-vn text-[11px] text-[#dce8e1]">
+                    <span className="font-poster tracking-widest uppercase">
+                      ĐÀI TRUYỀN HÌNH THANGNCT · KÊNH 0{channelIdx + 1}
+                    </span>
+                    <span>
+                      {selectedProduct.year} · {selectedProduct.status.toUpperCase()}
+                    </span>
+                  </div>
+
+                  {/* Monochrome Product Broadcast Body */}
+                  <div
+                    key={selectedProduct.id}
+                    className="retro-scroll tv-content-in crt-text relative z-10 flex flex-1 flex-col justify-between overflow-y-auto p-5 sm:p-6"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex items-center gap-3.5">
+                          <div className="flex h-13 w-13 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-2xl">
+                            {selectedProduct.icon}
+                          </div>
+                          <div>
+                            <div className="font-mono-vn text-[11px] tracking-widest text-[#b8ccc0] uppercase">
+                              CHƯƠNG TRÌNH {selectedProduct.category}
+                            </div>
+                            <h3 className="font-poster text-2xl font-bold tracking-wide text-white sm:text-3xl">
+                              {selectedProduct.name}
+                            </h3>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => onLikeProduct(selectedProduct.id)}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-white/35 bg-white/10 px-3.5 py-1.5 font-mono-vn text-xs font-bold text-white transition hover:bg-white/20 active:scale-95"
+                        >
+                          <Heart className="h-3.5 w-3.5 fill-white text-white" />
+                          <span>{likes[selectedProduct.id] ?? selectedProduct.initialLikes}</span>
+                        </button>
+                      </div>
+
+                      <p className="mt-2 font-serif-vn text-sm italic text-[#cfe0d6]">“{selectedProduct.tagline}”</p>
+                      <p className="mt-3 text-sm leading-relaxed text-[#e6f0ea]">{selectedProduct.description}</p>
+
+                      <div className="mt-4 rounded-lg border border-white/15 bg-black/25 p-3.5">
+                        <div className="font-mono-vn text-[10px] tracking-widest text-[#b4c7bc] uppercase">
+                          Điểm kỹ thuật nổi bật
+                        </div>
+                        <ul className="mt-2 space-y-1.5 text-xs text-[#e2ede6]">
+                          {selectedProduct.highlights.map((h) => (
+                            <li key={h} className="flex items-start gap-2">
+                              <span className="mt-1 h-1.5 w-1.5 shrink-0 bg-white/80" />
+                              <span>{h}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="mt-4 flex flex-wrap gap-1.5">
+                        {selectedProduct.tech.map((t) => (
+                          <span
+                            key={t}
+                            className="rounded border border-white/25 bg-white/10 px-2 py-0.5 font-mono-vn text-[11px] text-[#e8f2ec]"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="mt-5 flex flex-wrap items-center gap-2.5 border-t border-white/15 pt-4">
+                      <a
+                        href={selectedProduct.demoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-2 rounded-lg bg-[#e8f1eb] px-4 py-2 text-xs font-extrabold text-[#151e19] shadow transition hover:bg-white"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5" />
+                        <span>Mở sản phẩm</span>
+                      </a>
+                      {selectedProduct.repoUrl && (
+                        <a
+                          href={selectedProduct.repoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-black/30 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/15"
+                        >
+                          <SocialIcon id="github" className="h-3.5 w-3.5" />
+                          <span>Mã nguồn</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Right-Side Walnut TV Control Strip (Cloth Speaker + Rotary VHF Knob + Channels) */}
+                <div className="flex flex-col justify-between rounded-2xl border border-[#241207] bg-[#1e120a] p-3.5 text-[#ebd9b8] md:col-span-3">
+                  <div>
+                    <div className="cloth-grille h-16 w-full rounded-lg border border-[#4a321b]" />
+                    <div className="mt-3 text-center font-poster text-[11px] tracking-[0.22em] text-[#d6b267]">
+                      VẶN KÊNH VHF
+                    </div>
+
+                    {/* Tactile Rotating Channel Knob */}
+                    <div className="mt-2 flex items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => switchTvChannel(channelIdx - 1)}
+                        className="rounded border border-[#5a3d24] bg-[#2f1d11] p-1.5 text-amber-200 hover:bg-[#422a19]"
+                        title="Kênh trước"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => switchTvChannel(channelIdx + 1)}
+                        title="Xoay sang kênh tiếp theo"
+                        className="relative flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#6e5236] bg-gradient-to-br from-[#523b28] to-[#1a1009] shadow-lg transition hover:brightness-110 active:scale-95"
+                      >
+                        <motion.div
+                          animate={{ rotate: channelIdx * 72 }}
+                          transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                          className="h-11 w-2 rounded-full bg-gradient-to-b from-[#f3d17a] to-[#94681c]"
+                        />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => switchTvChannel(channelIdx + 1)}
+                        className="rounded border border-[#5a3d24] bg-[#2f1d11] p-1.5 text-amber-200 hover:bg-[#422a19]"
+                        title="Kênh sau"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
+
+                    {/* Direct Channel Buttons */}
+                    <div className="mt-4 space-y-1.5">
+                      {PRODUCTS.map((p, idx) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => switchTvChannel(idx)}
+                          className={`flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left font-mono-vn text-[11px] transition ${
+                            idx === channelIdx
+                              ? 'bg-[#d6a953] font-bold text-[#1e1006]'
+                              : 'bg-[#2c1b10] text-[#cbb692] hover:bg-[#3c2517]'
+                          }`}
+                        >
+                          <span className="truncate">0{idx + 1}. {p.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-2.5 font-poster text-[11px] tracking-[0.25em] text-[#c7a158]">
+                    <span>NEPTUN 429</span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#e8593c] shadow-[0_0_8px_#e8593c]" />
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ================================================================= */}
+          {/* 2. SỔ TAY GIẤY Ô LY & LỌ MỰC CỬU LONG (ABOUT ME · 3D PAGE FLIP)   */}
+          {/* ================================================================= */}
+          {activeModal === 'about' && (
+            <motion.div
+              key="closeup-book"
+              initial={{ opacity: 0, rotateX: 24, scale: 0.84, y: 32 }}
+              animate={{ opacity: 1, rotateX: 0, scale: 1, y: 0 }}
+              exit={{ opacity: 0, rotateX: 16, scale: 0.88, y: 20 }}
+              transition={{ duration: 0.46, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative flex max-h-[82vh] w-full max-w-4xl flex-col rounded-2xl border-4 border-[#36160e] bg-[#522217] p-3 shadow-[0_32px_90px_rgba(0,0,0,0.9)] sm:p-4"
+            >
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[#f7ebd4]">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleTurnBookPage(0)}
+                    className={`rounded-lg px-3.5 py-1.5 font-serif-vn text-xs font-bold transition sm:text-sm ${
+                      bookSpread === 0 ? 'bg-[#f4e8ca] text-[#2e180f] shadow' : 'bg-black/25 text-amber-100/75 hover:bg-black/40'
+                    }`}
+                  >
+                    Trang 01–02 · Lý lịch & Triết lý
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleTurnBookPage(1)}
+                    className={`rounded-lg px-3.5 py-1.5 font-serif-vn text-xs font-bold transition sm:text-sm ${
+                      bookSpread === 1 ? 'bg-[#f4e8ca] text-[#2e180f] shadow' : 'bg-black/25 text-amber-100/75 hover:bg-black/40'
+                    }`}
+                  >
+                    Trang 03–04 · Tay nghề & Hành trình
+                  </button>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    disabled={bookSpread === 0}
+                    onClick={() => handleTurnBookPage(0)}
+                    className="rounded-lg bg-black/25 p-1.5 text-amber-100 hover:bg-black/45 disabled:opacity-30"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={bookSpread === 1}
+                    onClick={() => handleTurnBookPage(1)}
+                    className="rounded-lg bg-black/25 p-1.5 text-amber-100 hover:bg-black/45 disabled:opacity-30"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ perspective: '1400px' }} className="relative flex-1 overflow-hidden rounded-xl bg-[#dfd0ad]">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={bookSpread}
+                    initial={{ opacity: 0, rotateY: pageFlipDir > 0 ? -38 : 38 }}
+                    animate={{ opacity: 1, rotateY: 0 }}
+                    exit={{ opacity: 0, rotateY: pageFlipDir > 0 ? 38 : -38 }}
+                    transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+                    className="retro-scroll relative grid max-h-[68vh] min-h-[420px] divide-y divide-[#ccb891] overflow-y-auto text-[#261a11] md:grid-cols-2 md:divide-x md:divide-y-0"
+                  >
+                    {/* Sewn Spine Shadow */}
+                    <div
+                      className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-10 -translate-x-1/2 md:block"
+                      style={{
+                        background:
+                          'linear-gradient(90deg, transparent 0%, rgba(56,32,16,0.16) 48%, rgba(30,15,8,0.3) 50%, rgba(56,32,16,0.14) 52%, transparent 100%)',
+                      }}
+                    />
+
+                    {bookSpread === 0 ? (
+                      <>
+                        <div className="paper-tex space-y-4 p-6 sm:p-8">
+                          <div className="flex items-center justify-between border-b border-dashed border-[#bfa882] pb-2">
+                            <span className="font-poster text-xs tracking-widest text-[#9c281e] uppercase">
+                              SỔ TAY CÁ NHÂN · {PROFILE.location}
+                            </span>
+                            <span className="font-hand text-sm text-[#7a5b3e]">Trang 01</span>
+                          </div>
+
+                          <div>
+                            <h2 className="ink font-serif-vn text-3xl font-bold text-[#23150d] sm:text-4xl">
+                              {PROFILE.displayName}
+                            </h2>
+                            <p className="mt-1 font-hand text-lg text-[#7d3e20]">{PROFILE.role}</p>
+                          </div>
+
+                          <div className="space-y-3 text-sm leading-7 text-[#342318]">
+                            {PROFILE.bio.map((p, i) => (
+                              <p key={i}>{p}</p>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="paper-tex flex flex-col justify-between p-6 sm:p-8">
+                          <div className="space-y-5">
+                            <div className="flex items-center justify-between border-b border-dashed border-[#bfa882] pb-2">
+                              <span className="font-poster text-xs tracking-widest text-[#7a4224] uppercase">
+                                GHI CHÉP & TRIẾT LÝ
+                              </span>
+                              <span className="font-hand text-sm text-[#7a5b3e]">Trang 02</span>
+                            </div>
+
+                            <blockquote className="rounded-r-lg border-l-4 border-[#b52a22] bg-[#e9dac0]/80 p-4 font-serif-vn text-base italic leading-relaxed text-[#3d2115]">
+                              “{PROFILE.philosophy}”
+                            </blockquote>
+
+                            <div className="relative rounded-lg border border-[#c7b089] bg-[#f8efd9]/80 p-4">
+                              {/* Red Rubber Approval Stamp */}
+                              <div className="pointer-events-none absolute -top-3 right-3 rotate-12 rounded-full border-2 border-[#b8231c]/75 px-2.5 py-1 font-poster text-[10px] tracking-widest text-[#b8231c]/80">
+                                ĐÃ KIỂM DUYỆT
+                              </div>
+                              <div className="font-poster text-xs tracking-wider text-[#8c4324] uppercase">
+                                Nhật ký hiện tại ({PROFILE.now.updatedAt})
+                              </div>
+                              <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-[#38261a]">
+                                <li><strong>Trạng thái:</strong> {PROFILE.now.status}</li>
+                                <li><strong>Đang xây:</strong> {PROFILE.now.building}</li>
+                                <li><strong>Đang đọc:</strong> {PROFILE.now.reading}</li>
+                              </ul>
+                            </div>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => handleTurnBookPage(1)}
+                            className="mt-6 inline-flex items-center gap-1.5 self-end rounded-lg border border-[#b5976d] bg-[#fbf3df] px-3.5 py-2 font-serif-vn text-xs font-bold text-[#4f2616] shadow-xs transition hover:bg-white"
+                          >
+                            <span>Lật sang Trang 03–04</span>
+                            <ChevronRight className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div className="paper-tex space-y-4 p-6 sm:p-8">
+                          <div className="flex items-center justify-between border-b border-dashed border-[#bfa882] pb-2">
+                            <h3 className="font-poster text-base tracking-wider text-[#26170f] uppercase">
+                              Tay nghề & Công cụ
+                            </h3>
+                            <span className="font-hand text-sm text-[#7a5b3e]">Trang 03</span>
+                          </div>
+
+                          <div className="space-y-4">
+                            {PROFILE.skills.map((grp) => (
+                              <div key={grp.group}>
+                                <div className="font-poster text-xs tracking-wider text-[#8c4829] uppercase">
+                                  {grp.group}
+                                </div>
+                                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                  {grp.items.map((item) => (
+                                    <span
+                                      key={item}
+                                      className="rounded border border-[#c4ab82] bg-[#fcf6e6] px-2.5 py-1 font-mono-vn text-xs font-semibold text-[#332116]"
+                                    >
+                                      {item}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="paper-tex flex flex-col justify-between p-6 sm:p-8">
+                          <div>
+                            <div className="flex items-center justify-between border-b border-dashed border-[#bfa882] pb-2">
+                              <h3 className="font-poster text-base tracking-wider text-[#26170f] uppercase">
+                                Quá trình công tác
+                              </h3>
+                              <span className="font-hand text-sm text-[#7a5b3e]">Trang 04</span>
+                            </div>
+
+                            <div className="mt-4 space-y-4 border-l-2 border-[#bfa377] pl-4">
+                              {PROFILE.timeline.map((item) => (
+                                <div key={item.period} className="relative">
+                                  <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-[#f2e6c8] bg-[#b52a22]" />
+                                  <div className="font-mono-vn text-[11px] font-bold text-[#8c4829]">{item.period}</div>
+                                  <div className="text-sm font-bold text-[#24160e]">{item.role}</div>
+                                  <div className="text-xs font-semibold text-[#6e4a33]">{item.place}</div>
+                                  <p className="mt-1 text-xs leading-relaxed text-[#423023]">{item.note}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="mt-5 flex flex-wrap gap-1.5 border-t border-dashed border-[#bfa882] pt-3.5">
+                            {SOCIAL_LINKS.map((s) => (
+                              <a
+                                key={s.id}
+                                href={s.url}
+                                target={s.id === 'email' ? undefined : '_blank'}
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 rounded border border-[#c4ab82] bg-[#fcf6e6] px-2.5 py-1 text-xs font-bold text-[#2b1a12] transition hover:border-[#8c4829] hover:bg-white"
+                              >
+                                <SocialIcon id={s.id} className="h-3.5 w-3.5" />
+                                <span>{s.label}</span>
+                              </a>
+                            ))}
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ================================================================= */}
+          {/* 3. ĐÀI ĐÈN GỖ RIGONDA (WOOD-HONEY + CLOTH GRILLE + IVORY KEYS)    */}
+          {/* ================================================================= */}
+          {activeModal === 'radio' && (
+            <motion.div
+              key="closeup-radio"
+              initial={{ opacity: 0, scale: 0.8, y: 28 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.85, y: 20 }}
+              transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="wood-honey w-full max-w-2xl rounded-3xl border-2 border-[#593314] p-5 text-[#f7ebd4]"
+            >
+              {/* Woven Cloth Speaker Grille */}
+              <div
+                className={`cloth-grille relative flex h-28 items-center justify-center rounded-xl border-2 border-[#5a3b1f] ${
+                  radioPlaying ? 'speaker-pulse' : ''
+                }`}
+              >
+                <div className="rounded border border-[#d6b267] bg-[#2a170c]/90 px-4 py-1 font-poster text-sm tracking-[0.28em] text-[#f5d580] shadow">
+                  RIGONDA · ĐÀI ĐÈN GỖ
+                </div>
+              </div>
+
+              {/* Backlit Amber Glass Tuning Scale + Green Magic Eye */}
+              <div className="mt-4 rounded-xl border-2 border-[#2a180b] bg-[#16100a] p-3.5 shadow-inner">
+                <div className="flex items-center justify-between font-mono-vn text-[11px] text-amber-300/85">
+                  <span>{activeChannel.name.toUpperCase()}</span>
+                  <div className="flex items-center gap-2">
+                    <span>MẮT THẦN</span>
+                    <span
+                      className={`h-3.5 w-3.5 rounded-full border border-emerald-200/40 ${
+                        radioPlaying
+                          ? 'magic-eye bg-emerald-400 shadow-[0_0_12px_#4ade80]'
+                          : 'bg-emerald-950'
+                      }`}
+                    />
+                  </div>
+                </div>
+
+                <div
+                  className={`relative mt-2 h-12 overflow-hidden rounded-lg border border-amber-500/35 px-4 transition-colors duration-500 ${
+                    radioPlaying
+                      ? 'bg-gradient-to-r from-[#f7b955]/35 via-[#f59f00]/45 to-[#f7b955]/35 shadow-[inset_0_0_24px_rgba(251,191,36,0.4)]'
+                      : 'bg-[#211a12]'
+                  }`}
+                >
+                  <div className="flex h-full items-center justify-between font-mono-vn text-xs font-bold text-amber-100/85">
+                    <span>88</span>
+                    <span>94</span>
+                    <span>98.5</span>
+                    <span>101.2</span>
+                    <span>104.8</span>
+                    <span>108 MHz</span>
+                  </div>
+                  <motion.div
+                    animate={{ left: needlePos }}
+                    transition={{ type: 'spring', stiffness: 210, damping: 22 }}
+                    className="absolute inset-y-0 w-1 bg-[#d9261c] shadow-[0_0_12px_#ef4444]"
+                  />
+                </div>
+              </div>
+
+              {/* 5 Tactile Ivory Piano Push Keys */}
+              <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-xl bg-[#24140a] p-3 sm:grid-cols-5">
+                <button
+                  type="button"
+                  data-pressed={radioPlaying}
+                  onClick={() => {
+                    soundEngine.playTapeClunk()
+                    onToggleRadio()
+                  }}
+                  className="ivory-key rounded-lg py-3 font-poster text-xs font-bold tracking-wider uppercase"
+                >
+                  {radioPlaying ? '■ TẮT ĐÀI' : '▶ BẬT ĐÀI'}
+                </button>
+
+                {RADIO_CHANNELS.map((ch, idx) => (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    data-pressed={activeChannel.id === ch.id && radioPlaying}
+                    onClick={() => {
+                      soundEngine.playTapeClunk()
+                      onSelectChannel(ch)
+                    }}
+                    className="ivory-key rounded-lg px-2 py-3 font-mono-vn text-[11px] font-bold"
+                  >
+                    BĂNG {idx + 1} · {ch.freq.replace(' MHz', '')}
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  data-pressed={rainAudio}
+                  onClick={() => {
+                    soundEngine.playTapeClunk()
+                    onToggleRainAudio()
+                  }}
+                  className="ivory-key col-span-2 flex items-center justify-center gap-1.5 rounded-lg py-3 font-poster text-xs font-bold tracking-wider sm:col-span-1"
+                >
+                  <CloudRain className="h-3.5 w-3.5" />
+                  <span>{rainAudio ? 'MƯA: BẬT' : 'MƯA: TẮT'}</span>
+                </button>
+              </div>
+
+              {/* Vintage Paper Broadcast Card (NOW) */}
+              <div className="paper-tex mt-4 rounded-xl border border-[#78512b] p-3.5 text-xs text-[#2b1b10]">
+                <div className="flex items-center justify-between font-poster text-xs tracking-wider text-[#a8241b] uppercase">
+                  <span>● PHIẾU PHÁT THANH · HIỆN TẠI ĐANG LÀM GÌ</span>
+                  <span className="font-mono-vn text-[10px] text-[#6e5136]">{PROFILE.now.updatedAt}</span>
+                </div>
+                <p className="mt-1.5 leading-relaxed">
+                  <strong>Đang dựng:</strong> {PROFILE.now.building} · <strong>Trạng thái:</strong> {PROFILE.now.status}
+                </p>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ================================================================= */}
+          {/* 4. LỊCH BLOC ĐỎ TRUYỀN THỐNG (3D DIAGONAL PAPER TEAR)             */}
+          {/* ================================================================= */}
+          {activeModal === 'calendar' && (
+            <motion.div
+              key="closeup-calendar"
+              initial={{ opacity: 0, scale: 0.8, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.85, y: 18 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-md rounded-2xl border-4 border-[#d9a841] bg-gradient-to-b from-[#b0221c] via-[#8f1814] to-[#6e100d] p-5 shadow-[0_32px_90px_rgba(0,0,0,0.92)]"
+            >
+              <div className="mb-4 rounded-xl border border-[#f5cc66]/65 bg-[#7a1212] px-4 py-2.5 text-center">
+                <div className="font-poster text-sm font-bold tracking-[0.26em] text-[#fae094] uppercase">
+                  LỊCH BLOC VIỆT NAM · {dateInfo.canChiYear}
+                </div>
+                <div className="mt-0.5 font-mono-vn text-[11px] text-amber-200/85">
+                  Đồng hồ thực tế {dateInfo.timeString}:{String(dateInfo.seconds).padStart(2, '0')}
+                </div>
+              </div>
+
+              <div className="relative mx-auto w-full">
+                <div className="relative z-20 flex h-8 items-center justify-around rounded-t-md border-b-2 border-[#4a0c0c] bg-[#c9261f]">
+                  <span className="h-3 w-3 rounded-full border border-[#5e3f10] bg-gradient-to-br from-[#ffe699] to-[#b88628]" />
+                  <span className="font-poster text-xs tracking-widest text-amber-100">
+                    THÁNG {dateInfo.solarMonth} · NĂM {dateInfo.solarYear}
+                  </span>
+                  <span className="h-3 w-3 rounded-full border border-[#5e3f10] bg-gradient-to-br from-[#ffe699] to-[#b88628]" />
+                </div>
+
+                <div className="paper-tex relative overflow-hidden rounded-b-lg border-x-2 border-b-[8px] border-[#d1be9a] p-6 text-center text-[#2b1812] shadow-2xl">
+                  <div className="font-poster text-xs font-bold tracking-[0.22em] text-[#8c2d23] uppercase">
+                    {dateInfo.weekday}
+                  </div>
+                  <div className="my-1 font-poster text-7xl font-bold text-[#c4221c]">{dateInfo.solarDay}</div>
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#cfb892] bg-[#f4e7cb] px-3.5 py-1 text-xs font-bold text-[#4a2b1d]">
+                    <span>
+                      Âm lịch: {dateInfo.lunarDay}/{dateInfo.lunarMonth}
+                      {dateInfo.isLeapMonth ? ' (Nhuận)' : ''}
+                    </span>
+                    <span>·</span>
+                    <span>Ngày {dateInfo.canChiDay}</span>
+                  </div>
+                  <div className="mt-5 border-t border-dashed border-[#c7b08a] pt-4">
+                    <p className="min-h-[44px] font-serif-vn text-sm italic leading-relaxed text-[#3d261a]">
+                      “{CALENDAR_QUOTES[quoteIndex % CALENDAR_QUOTES.length]}”
+                    </p>
+                  </div>
+                </div>
+
+                <AnimatePresence>
+                  {tornSheets.map((sheet) => (
+                    <motion.div
+                      key={sheet.id}
+                      initial={{ rotate: 0, x: 0, y: 0, opacity: 1 }}
+                      animate={{ rotate: 22, rotateX: -34, x: 90, y: 290, opacity: 0 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.72, ease: [0.32, 0, 0.67, 0] }}
+                      style={{ transformOrigin: 'top right' }}
+                      className="paper-tex pointer-events-none absolute inset-x-0 top-8 z-30 rounded-b-lg border border-[#d1be9a] p-6 text-center shadow-2xl"
+                    >
+                      <div className="font-poster text-xs font-bold tracking-[0.22em] text-[#8c2d23] uppercase">
+                        {dateInfo.weekday}
+                      </div>
+                      <div className="my-1 font-poster text-7xl font-bold text-[#c4221c]">{dateInfo.solarDay}</div>
+                      <p className="mt-6 font-serif-vn text-sm italic text-[#3d261a]">“{sheet.quote}”</p>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleTear}
+                className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl border border-amber-200/60 bg-gradient-to-b from-[#ffe596] to-[#e0aa3c] py-3 font-poster text-sm font-bold tracking-wider text-[#4a120e] shadow-lg transition hover:brightness-105 active:translate-y-0.5"
+              >
+                <Scissors className="h-4 w-4" />
+                <span>XÉ TỜ LỊCH HÔM NAY</span>
+              </button>
+            </motion.div>
+          )}
+
+          {/* ================================================================= */}
+          {/* 5. BẢNG PHẤN XANH KHÍ TƯỢNG TẬP THỂ (WEATHER & MOOD)              */}
+          {/* ================================================================= */}
+          {activeModal === 'weather' && (
+            <motion.div
+              key="closeup-weather"
+              initial={{ opacity: 0, scale: 0.84, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.88, y: 18 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="wood-walnut w-full max-w-xl rounded-2xl p-3.5"
+            >
+              <div className="chalkboard rounded-xl border-2 border-[#1e2d25] p-5">
+                <div className="flex items-center justify-between border-b border-white/20 pb-3">
+                  <div>
+                    <div className="enamel-plate inline-block rounded px-2.5 py-0.5 font-poster text-[11px] tracking-widest text-white">
+                      BẢNG TIN KHÍ TƯỢNG KHU TẬP THỂ
+                    </div>
+                  </div>
+                  <span className="font-hand text-sm text-[#e6e1d0]/80">
+                    {weather.isLive ? 'Trực tiếp · Open-Meteo' : 'Mô phỏng'}
+                  </span>
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {VIETNAM_CITIES.map((city) => (
+                    <button
+                      key={city.id}
+                      type="button"
+                      onClick={() => {
+                        soundEngine.playClick()
+                        onSelectCity(city)
+                      }}
+                      className={`rounded-full border px-3.5 py-1 font-hand text-base transition ${
+                        selectedCity.id === city.id
+                          ? 'border-[#ffe396] bg-[#ffe396]/20 text-[#fff4cf]'
+                          : 'border-white/25 text-white/75 hover:border-white/55 hover:text-white'
+                      }`}
+                    >
+                      {city.name}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="mt-4 flex items-center justify-between rounded-xl border border-dashed border-white/25 bg-black/15 p-4">
+                  <div>
+                    <div className="chalk font-hand text-lg">{weather.city} hôm nay</div>
+                    <div className="mt-1 flex items-baseline gap-3">
+                      <span className="chalk font-poster text-5xl font-bold">{weather.temperature}°C</span>
+                      <span className="font-hand text-xl text-[#ffe396]">{weather.description}</span>
+                    </div>
+                  </div>
+                  <div className="space-y-1 text-right font-hand text-base text-[#e6e1d0]">
+                    <div className="flex items-center justify-end gap-1.5">
+                      <Droplets className="h-4 w-4 text-sky-300" />
+                      <span>Độ ẩm {weather.humidity}%</span>
+                    </div>
+                    <div className="flex items-center justify-end gap-1.5">
+                      <Wind className="h-4 w-4 text-emerald-300" />
+                      <span>Gió {weather.windSpeed} km/h</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-3 grid grid-cols-4 gap-2">
+                  {weather.hourly.map((h) => (
+                    <div key={h.time} className="rounded-lg border border-white/15 bg-black/15 p-2 text-center">
+                      <div className="font-mono-vn text-[11px] text-white/70">{h.time}</div>
+                      <div className="chalk mt-0.5 font-poster text-lg font-bold">{h.temp}°C</div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-4 border-t border-white/20 pt-3.5">
+                  <div className="mb-2 font-hand text-base text-[#ffe396]">
+                    Đổi buổi & thời tiết ngoài khung cửa chớp:
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[
+                      { id: 'auto' as const, label: 'Theo giờ thật', icon: Sparkles },
+                      { id: 'sunset' as const, label: 'Chiều nắng', icon: Sun },
+                      { id: 'rain' as const, label: 'Mưa phùn', icon: CloudRain },
+                      { id: 'night' as const, label: 'Đêm khuya', icon: Moon },
+                    ].map((m) => {
+                      const Icon = m.icon
+                      const active = moodOverride === m.id
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            soundEngine.playClick()
+                            onSelectMoodOverride(m.id)
+                          }}
+                          className={`flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition ${
+                            active
+                              ? 'border-[#ffe396] bg-[#ffe396]/25 text-[#fff4cf]'
+                              : 'border-white/20 bg-black/15 text-white/80 hover:bg-white/10'
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                          <span>{m.label}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ================================================================= */}
+          {/* 6. ĐIỆN THOẠI QUAY SỐ BAKELITE & DANH BẠ BƯU ĐIỆN (CONTACT)       */}
+          {/* ================================================================= */}
+          {activeModal === 'contact' && (
+            <motion.div
+              key="closeup-phone"
+              initial={{ opacity: 0, scale: 0.82, y: 26 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.86, y: 20 }}
+              transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="grid max-h-[82vh] w-full max-w-3xl gap-4 overflow-y-auto rounded-2xl border-2 border-[#3c2d1f] bg-[#181412] p-5 shadow-[0_32px_90px_rgba(0,0,0,0.92)] md:grid-cols-12"
+            >
+              {/* Left: Interactive Bakelite Rotary Dial */}
+              <div className="flex flex-col items-center justify-center rounded-xl border border-white/10 bg-gradient-to-b from-[#262321] to-[#110f0e] p-5 text-center md:col-span-5">
+                <div className="enamel-plate mb-3 rounded px-3 py-0.5 font-poster text-xs tracking-widest text-white">
+                  TỔNG ĐÀI BƯU ĐIỆN · THANGNCT
+                </div>
+
+                <div className="relative h-52 w-52">
+                  <svg viewBox="0 0 220 220" className="h-full w-full">
+                    <circle cx="110" cy="110" r="102" fill="#e6ddc7" stroke="#6b6152" strokeWidth="4" />
+                    <circle cx="110" cy="110" r="95" fill="none" stroke="#1e1b18" strokeWidth="1.5" opacity="0.45" />
+                    {/* Static Center Number Label */}
+                    <circle cx="110" cy="110" r="36" fill="#f7eed8" stroke="#968466" strokeWidth="2" />
+                    <text x="110" y="104" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="11" fontWeight="700" fill="#a8241b">
+                      QUAY SỐ
+                    </text>
+                    <text x="110" y="121" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="10" fontWeight="700" fill="#241910">
+                      NỐI MÁY
+                    </text>
+
+                    {/* Rotating Finger Wheel */}
+                    <motion.g
+                      animate={{ rotate: dialAngle }}
+                      transition={{ type: 'spring', stiffness: 180, damping: 18 }}
+                      style={{ transformOrigin: '110px 110px' }}
+                    >
+                      {SOCIAL_LINKS.map((s, idx) => {
+                        const deg = -65 + idx * 42
+                        const rad = (deg * Math.PI) / 180
+                        const hx = 110 + Math.cos(rad) * 68
+                        const hy = 110 + Math.sin(rad) * 68
+                        return (
+                          <g
+                            key={s.id}
+                            className="cursor-pointer"
+                            onClick={() => handleDialSocial(s, idx + 1)}
+                          >
+                            <circle cx={hx} cy={hy} r="17" fill="#181614" stroke="#faf3e3" strokeWidth="2.2" />
+                            <text
+                              x={hx}
+                              y={hy + 5}
+                              textAnchor="middle"
+                              fontFamily="Oswald, sans-serif"
+                              fontSize="15"
+                              fontWeight="700"
+                              fill="#f7e6bf"
+                            >
+                              {idx + 1}
+                            </text>
+                          </g>
+                        )
+                      })}
+                    </motion.g>
+
+                    {/* Chrome Finger Stop */}
+                    <path d="M168,154 L196,174" stroke="#d9dde0" strokeWidth="8" strokeLinecap="round" />
+                  </svg>
+                </div>
+
+                <div className="mt-3 min-h-[42px] text-xs text-amber-200/85">
+                  {dialingSocial ? (
+                    <div className="flex flex-col items-center gap-1.5">
+                      <span className="inline-flex items-center gap-1 font-mono-vn text-emerald-300">
+                        <PhoneCall className="h-3.5 w-3.5" /> Đã nối máy: {dialingSocial.label}
+                      </span>
+                      {dialingSocial.id === 'email' ? (
+                        <span className="text-[11px] text-amber-100">Đã chép {PROFILE.email} vào khay nhớ tạm!</span>
+                      ) : (
+                        <a
+                          href={dialingSocial.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded bg-amber-400 px-3 py-1 font-bold text-[#1f1209] hover:bg-amber-300"
+                        >
+                          Mở {dialingSocial.label} ngay →
+                        </a>
+                      )}
+                    </div>
+                  ) : (
+                    <span>Bấm vào các lỗ số 1–6 trên đĩa quay để nối máy!</span>
+                  )}
+                </div>
+              </div>
+
+              {/* Right: Danh Bạ Bưu Điện & Tem Thư */}
+              <div className="paper-tex flex flex-col justify-between rounded-xl border border-[#8c704c] p-5 text-[#261a11] md:col-span-7">
+                <div>
+                  <div className="flex items-center justify-between border-b border-dashed border-[#b59d78] pb-2.5">
+                    <div>
+                      <div className="font-poster text-xs tracking-widest text-[#a8241b] uppercase">
+                        DANH BẠ LIÊN LẠC · BƯU ĐIỆN HÀ NỘI
+                      </div>
+                      <h3 className="font-serif-vn text-xl font-bold">{PROFILE.displayName}</h3>
+                    </div>
+                    <div className="tem">
+                      <div className="bg-[#c9362c] px-2 py-1 text-center font-poster text-[9px] text-[#fff3d6]">
+                        VIỆT NAM
+                        <div className="text-xs font-bold">500đ</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Direct Email Copy */}
+                  <div className="mt-3.5 flex items-center justify-between rounded-lg border border-[#c7b089] bg-[#fcf6e6] p-3">
+                    <div>
+                      <div className="font-mono-vn text-[10px] font-bold text-[#8c5a37] uppercase">Số 6 · Thư điện tử</div>
+                      <div className="font-mono-vn text-xs font-bold sm:text-sm">{PROFILE.email}</div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCopyEmail}
+                      className="inline-flex items-center gap-1.5 rounded bg-[#1d3f7f] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#2953a3]"
+                    >
+                      {copiedEmail ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                      <span>{copiedEmail ? 'Đã chép' : 'Copy'}</span>
+                    </button>
+                  </div>
+
+                  {/* All Social Channels (FB, IG, TikTok, GitHub, X) */}
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {SOCIAL_LINKS.filter((s) => s.id !== 'email').map((s, idx) => (
+                      <a
+                        key={s.id}
+                        href={s.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={() => soundEngine.playDial(idx + 1)}
+                        className="group flex items-center justify-between rounded-lg border border-[#c7b089] bg-[#fcf6e6] px-3 py-2.5 transition hover:-translate-y-0.5 hover:border-[#1d3f7f] hover:bg-white hover:shadow"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-8 w-8 items-center justify-center rounded bg-[#261a11] text-[#fbf3df] transition group-hover:bg-[#1d3f7f]">
+                            <SocialIcon id={s.id} className="h-4 w-4" />
+                          </span>
+                          <div>
+                            <div className="text-xs font-bold">
+                              {idx + 1}. {s.label}
+                            </div>
+                            <div className="font-mono-vn text-[10px] text-[#7a5a40]">{s.handle}</div>
+                          </div>
+                        </div>
+                        <ExternalLink className="h-3.5 w-3.5 text-[#9c7d64] group-hover:text-[#1d3f7f]" />
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ================================================================= */}
+          {/* 7. PHÍCH RẠNG ĐÔNG, BÀN TRÀ & PHIẾU LƯU BÚT (COFFEE / TEA)        */}
+          {/* ================================================================= */}
+          {activeModal === 'coffee' && (
+            <motion.div
+              key="closeup-tea"
+              initial={{ opacity: 0, scale: 0.82, y: 26 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.86, y: 18 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-[82vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border-2 border-[#a8322b] bg-[#21130e] text-[#f5ead4] shadow-[0_32px_90px_rgba(0,0,0,0.92)]"
+            >
+              <div className="flex items-center justify-between border-b border-amber-200/15 bg-gradient-to-r from-[#8f1d18] to-[#5e120f] px-5 py-3.5">
+                <span className="font-poster text-sm tracking-[0.18em] text-[#fae09c] uppercase">
+                  PHÍCH RẠNG ĐÔNG · BÀN TRÀ & PHIẾU LƯU BÚT
+                </span>
+              </div>
+
+              <div className="retro-scroll space-y-4 overflow-y-auto p-5">
+                {/* Pour Tea Box */}
+                <div className="relative flex items-center justify-between rounded-xl border border-amber-400/30 bg-[#140b08] p-4">
+                  <div>
+                    <div className="font-mono-vn text-[10px] text-amber-300/80 uppercase">
+                      {isFirebaseLive ? '● Đồng bộ realtime Firebase' : '● Lưu cục bộ (sẵn sàng gắn Firebase)'}
+                    </div>
+                    <div className="mt-1 font-poster text-2xl font-bold text-amber-100">
+                      {coffeeCount} CHÉN TRÀ NÓNG
+                    </div>
+                    <div className="text-xs text-amber-200/70">Mời bạn chén trà mạn rồi ghi vài dòng lưu bút!</div>
+                  </div>
+
+                  <div className="relative">
+                    <button
+                      type="button"
+                      onClick={handlePourTea}
+                      className="rounded-xl bg-gradient-to-b from-[#f8dc84] to-[#d99d34] px-4 py-3 font-poster text-xs font-bold tracking-wider text-[#261108] shadow-lg transition hover:scale-105 active:scale-95"
+                    >
+                      🍵 RÓT TRÀ +1
+                    </button>
+                    <AnimatePresence>
+                      {pourBursts.map((id) => (
+                        <motion.span
+                          key={id}
+                          initial={{ opacity: 1, y: 0, scale: 0.9 }}
+                          animate={{ opacity: 0, y: -52, scale: 1.25 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.9, ease: 'easeOut' }}
+                          className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap font-hand text-base font-bold text-amber-300"
+                        >
+                          +1 🍵 Ấm bụng!
+                        </motion.span>
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                </div>
+
+                {/* Guestbook Form */}
+                <form
+                  onSubmit={handleGuestSubmit}
+                  className="space-y-2.5 rounded-xl border border-amber-200/15 bg-white/5 p-3.5"
+                >
+                  <div className="text-xs font-bold text-amber-200">
+                    Ghi phiếu lưu bút để lại trên bàn cho {PROFILE.displayName}:
+                  </div>
+                  <input
+                    type="text"
+                    value={guestName}
+                    onChange={(e) => setGuestName(e.target.value)}
+                    placeholder="Tên hoặc biệt danh của bạn..."
+                    maxLength={40}
+                    className="w-full rounded-lg border border-amber-200/20 bg-black/40 px-3 py-2 text-xs text-amber-50 placeholder:text-amber-200/40 focus:border-amber-400 focus:outline-none"
+                  />
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={guestMsg}
+                      onChange={(e) => setGuestMsg(e.target.value)}
+                      placeholder="Nhắn vài lời chào thân thương..."
+                      maxLength={240}
+                      className="flex-1 rounded-lg border border-amber-200/20 bg-black/40 px-3 py-2 text-xs text-amber-50 placeholder:text-amber-200/40 focus:border-amber-400 focus:outline-none"
+                    />
+                    <button
+                      type="submit"
+                      disabled={!guestMsg.trim() || submitting}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#e8b84b] px-4 py-2 text-xs font-extrabold text-[#1f1008] transition hover:bg-[#f6cc68] disabled:opacity-40"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                      <span>Gửi phiếu</span>
+                    </button>
+                  </div>
+                </form>
+
+                {/* Vintage Ration-Ticket Styled Guestbook Notes */}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {guestbook.map((entry) => (
+                    <div key={entry.id} className="ticket paper-tex border border-[#c7b08a] px-4 py-3 text-[#2b1a10] shadow">
+                      <div className="flex items-center justify-between border-b border-dashed border-[#bfa47a] pb-1 text-xs">
+                        <span className="font-poster font-bold tracking-wide text-[#9c241c] uppercase">
+                          {entry.name}
+                        </span>
+                        <span className="font-mono-vn text-[10px] text-[#7a5c40]">
+                          {new Date(entry.createdAt).toLocaleDateString('vi-VN')}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 font-hand text-sm leading-relaxed text-[#332217]">“{entry.message}”</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}

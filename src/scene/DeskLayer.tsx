@@ -1,0 +1,615 @@
+import { memo } from 'react'
+import { Hotspot, type HotspotHandlers } from './Hotspot'
+
+interface DeskLayerProps extends HotspotHandlers {
+  lampOn: boolean
+  radioPlaying: boolean
+  timeString: string
+}
+
+/* ------------------------------------------------------------------ */
+/* Wooden Tube Radio (Đài bán dẫn / Đài đèn gỗ cổ)                     */
+/* ------------------------------------------------------------------ */
+function TubeRadio({ playing }: { playing: boolean }) {
+  return (
+    <g>
+      {/* Contact shadow on desk */}
+      <ellipse cx="195" cy="696" rx="158" ry="18" fill="#0d0602" opacity="0.58" filter="url(#f-blur-4)" />
+      {/* Feet */}
+      <rect x="70" y="684" width="26" height="10" rx="2" fill="#2a1609" />
+      <rect x="294" y="684" width="26" height="10" rx="2" fill="#2a1609" />
+
+      {/* Main Honey-Wood Cabinet */}
+      <g filter="url(#f-shadow)">
+        <rect x="52" y="504" width="286" height="184" rx="14" fill="url(#g-honey)" stroke="#3e210e" strokeWidth="2.5" />
+        <rect x="52" y="504" width="286" height="184" rx="14" fill="#000" filter="url(#f-wood)" opacity="0.45" />
+      </g>
+      {/* Top specular wood bevel */}
+      <path d="M66,506 H324" stroke="#f2c98c" strokeWidth="2" opacity="0.45" />
+      {/* Recessed Inner Faceplate */}
+      <rect x="66" y="518" width="258" height="156" rx="8" fill="#2a170c" stroke="#1a0d06" strokeWidth="2" />
+
+      {/* Brass trim around faceplate */}
+      <rect x="68" y="520" width="254" height="152" rx="7" fill="none" stroke="url(#g-gold)" strokeWidth="2" opacity="0.85" />
+
+      {/* Upper Woven Cloth Speaker Grille */}
+      <rect x="76" y="528" width="238" height="72" rx="4" fill="url(#p-cloth)" stroke="#4d341c" strokeWidth="1.5" />
+      {/* Subtle circular speaker cone behind cloth */}
+      <circle cx="145" cy="564" r="28" fill="#211409" opacity="0.28" />
+      <circle cx="245" cy="564" r="24" fill="#211409" opacity="0.24" />
+      {/* Horizontal Brass Trim Bars across cloth */}
+      <line x1="76" y1="548" x2="314" y2="548" stroke="url(#g-gold)" strokeWidth="2" opacity="0.75" />
+      <line x1="76" y1="580" x2="314" y2="580" stroke="url(#g-gold)" strokeWidth="2" opacity="0.75" />
+      {/* Emblem Badge */}
+      <rect x="164" y="556" width="62" height="16" rx="2" fill="#2e190b" stroke="url(#g-gold)" strokeWidth="1.2" />
+      <text x="195" y="568" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="9.5" fill="#f3d27c" letterSpacing="2">
+        RIGONDA
+      </text>
+
+      {/* Analog Glass Frequency Dial */}
+      <rect x="76" y="608" width="238" height="32" rx="3" fill="#17110b" stroke="#4a3723" strokeWidth="1.5" />
+      <rect
+        x="80"
+        y="611"
+        width="230"
+        height="26"
+        rx="2"
+        fill={playing ? 'url(#g-dial-on)' : '#3d2f1e'}
+        opacity={playing ? 0.92 : 0.7}
+      />
+      {/* Scale ticks & station names */}
+      {Array.from({ length: 21 }).map((_, i) => (
+        <line
+          key={i}
+          x1={90 + i * 10.5}
+          y1={i % 5 === 0 ? 614 : 618}
+          x2={90 + i * 10.5}
+          y2={624}
+          stroke={playing ? '#3a1e08' : '#7a6346'}
+          strokeWidth={i % 5 === 0 ? 1.4 : 0.8}
+        />
+      ))}
+      <text x="92" y="633" fontFamily="JetBrains Mono, monospace" fontSize="7.5" fontWeight="700" fill={playing ? '#361a06' : '#856f53'}>
+        HÀ NỘI · 98.5 · SÀI GÒN · 104 FM
+      </text>
+      {/* Red Tuner Pointer */}
+      <line x1={playing ? 186 : 148} y1="611" x2={playing ? 186 : 148} y2="637" stroke="#c9221c" strokeWidth="2.4" />
+      {/* Green Magic-Eye Tube */}
+      <circle cx="298" cy="624" r="6" fill="#0d1f12" stroke="#5c4932" strokeWidth="1" />
+      <circle
+        cx="298"
+        cy="624"
+        r="4"
+        fill={playing ? '#5cff78' : '#1b3b22'}
+        className={playing ? 'magic-eye' : undefined}
+      />
+
+      {/* Lower Control Strip: Left Knob, 5 Ivory Piano Keys, Right Knob */}
+      <circle cx="96" cy="656" r="12" fill="#170e07" />
+      <circle cx="96" cy="656" r="10.5" fill="url(#g-ivory-knob)" stroke="#6e5a3b" strokeWidth="1" />
+      <circle cx="96" cy="656" r="4" fill="url(#g-gold)" />
+
+      {[0, 1, 2, 3, 4].map((k) => (
+        <g key={k}>
+          <rect
+            x={124 + k * 28}
+            y={playing && k === 1 ? 650 : 647}
+            width="23"
+            height="17"
+            rx="2"
+            fill="url(#g-ivory)"
+            stroke="#6e593a"
+            strokeWidth="1.2"
+          />
+          <rect x={126 + k * 28} y={playing && k === 1 ? 664 : 661} width="19" height="2.5" fill="#9c8660" />
+        </g>
+      ))}
+
+      <circle cx="292" cy="656" r="12" fill="#170e07" />
+      <circle cx="292" cy="656" r="10.5" fill="url(#g-ivory-knob)" stroke="#6e5a3b" strokeWidth="1" />
+      <circle cx="292" cy="656" r="4" fill="url(#g-gold)" />
+
+      {/* Floating musical notes when radio is playing */}
+      {playing && (
+        <g fill="#ffe29c" fontFamily="Newsreader, serif" fontSize="22" fontWeight="700" pointerEvents="none">
+          <text x="148" y="492" className="note-float">♪</text>
+          <text x="234" y="484" className="note-float note-float-d">♫</text>
+        </g>
+      )}
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Black & White Tube TV (Tivi đen trắng Neptune / Viettronics)        */
+/* ------------------------------------------------------------------ */
+function TubeTV({ timeString }: { timeString: string }) {
+  return (
+    <g>
+      {/* Lace Doily underneath TV */}
+      <ellipse cx="554" cy="652" rx="190" ry="26" fill="#ebe3cf" stroke="#c8bda5" strokeWidth="1.5" opacity="0.92" />
+      <ellipse cx="554" cy="652" rx="182" ry="22" fill="url(#p-lace)" opacity="0.8" />
+      {/* Contact Shadow */}
+      <ellipse cx="554" cy="648" rx="164" ry="18" fill="#0d0602" opacity="0.58" filter="url(#f-blur-4)" />
+
+      {/* Rabbit-Ear V-Antennas */}
+      <g>
+        <path d="M524,348 Q554,332 584,348 Z" fill="#2a221c" stroke="#140f0c" strokeWidth="1.5" />
+        <line x1="544" y1="340" x2="452" y2="236" stroke="url(#g-chrome)" strokeWidth="4" strokeLinecap="round" />
+        <line x1="564" y1="340" x2="668" y2="246" stroke="url(#g-chrome)" strokeWidth="4" strokeLinecap="round" />
+        <circle cx="452" cy="236" r="5" fill="url(#g-chrome)" stroke="#333" strokeWidth="1" />
+        <circle cx="668" cy="246" r="5" fill="url(#g-chrome)" stroke="#333" strokeWidth="1" />
+      </g>
+
+      {/* Four Short Wooden Legs */}
+      <path d="M416,634 L434,634 L428,652 L412,652 Z" fill="#2e180c" />
+      <path d="M674,634 L692,634 L696,652 L680,652 Z" fill="#2e180c" />
+
+      {/* Main Walnut Wooden TV Cabinet */}
+      <g filter="url(#f-shadow)">
+        <rect x="394" y="346" width="320" height="292" rx="16" fill="url(#g-walnut)" stroke="#261308" strokeWidth="2.5" />
+        <rect x="394" y="346" width="320" height="292" rx="16" fill="#000" filter="url(#f-wood)" opacity="0.55" />
+      </g>
+      <path d="M410,348 H698" stroke="#be8857" strokeWidth="2" opacity="0.35" />
+
+      {/* Inner Dark Front Bezel */}
+      <rect x="410" y="362" width="288" height="260" rx="10" fill="#231c17" stroke="#120d0a" strokeWidth="2" />
+      <rect x="412" y="364" width="284" height="256" rx="9" fill="none" stroke="url(#g-gold)" strokeWidth="1.4" opacity="0.5" />
+
+      {/* Curved Monochrome CRT Glass Tube */}
+      <path
+        d="M438,374 Q534,364 630,374 Q643,492 630,610 Q534,620 438,610 Q425,492 438,374 Z"
+        fill="#141816"
+        stroke="#4f4840"
+        strokeWidth="3"
+      />
+      <g clipPath="url(#cp-tv)">
+        <rect x="428" y="368" width="212" height="248" fill="url(#g-screen)" className="tv-flicker" />
+        {/* Vintage Monochrome Broadcast Test Card / Product Menu Preview */}
+        <g opacity="0.88">
+          <rect x="448" y="392" width="172" height="20" fill="#dce6e0" opacity="0.2" />
+          <text x="534" y="406" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="11.5" fill="#ebf2ed" letterSpacing="2">
+            ĐÀI TRUYỀN HÌNH THANGNCT
+          </text>
+          {/* Classic monochrome test circle & bars */}
+          <circle cx="534" cy="486" r="56" fill="none" stroke="#e4ede7" strokeWidth="1.4" opacity="0.55" />
+          <line x1="454" y1="486" x2="614" y2="486" stroke="#e4ede7" strokeWidth="0.9" opacity="0.4" />
+          <line x1="534" y1="422" x2="534" y2="552" stroke="#e4ede7" strokeWidth="0.9" opacity="0.4" />
+          <rect x="480" y="458" width="108" height="54" rx="2" fill="#17201c" stroke="#dbe6df" strokeWidth="1.4" opacity="0.85" />
+          <text x="534" y="481" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="15" fontWeight="700" fill="#f3f8f5" letterSpacing="1.5">
+            KHO SẢN PHẨM
+          </text>
+          <text x="534" y="500" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#bfd0c6">
+            KÊNH 01 · {timeString}
+          </text>
+          <text x="534" y="582" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#e1ece5" opacity="0.9">
+            [ BẤM VẶN KÊNH XEM DỰ ÁN ]
+          </text>
+        </g>
+
+        {/* Rolling CRT refresh bar + scanlines + vignette + curved glare */}
+        <rect x="428" y="368" width="212" height="28" fill="#ffffff" opacity="0.06" className="tv-roll" />
+        <rect x="428" y="368" width="212" height="248" fill="url(#p-scan)" />
+        <rect x="428" y="368" width="212" height="248" fill="url(#g-crt-vignette)" />
+        <path d="M440,378 Q490,374 522,380 L452,476 Q436,435 440,378 Z" fill="url(#g-glare)" />
+      </g>
+
+      {/* Right Control Panel on TV */}
+      <rect x="642" y="376" width="46" height="232" rx="4" fill="#1a1410" stroke="#3a2f27" strokeWidth="1" />
+      {/* Vertical Speaker Grille Slats */}
+      <rect x="648" y="384" width="34" height="72" rx="2" fill="url(#p-cloth)" />
+      {Array.from({ length: 6 }).map((_, i) => (
+        <line key={i} x1="650" y1={392 + i * 11} x2="680" y2={392 + i * 11} stroke="#2a1c10" strokeWidth="1.5" opacity="0.6" />
+      ))}
+
+      {/* VHF / UHF Rotary Tuning Knobs */}
+      <g>
+        <circle cx="665" cy="486" r="16" fill="#0d0a08" stroke="#6a5846" strokeWidth="1.2" />
+        <circle cx="665" cy="486" r="12.5" fill="url(#g-knob)" />
+        <line x1="665" y1="476" x2="665" y2="496" stroke="#c8942f" strokeWidth="3" strokeLinecap="round" transform="rotate(-25 665 486)" />
+
+        <circle cx="665" cy="532" r="16" fill="#0d0a08" stroke="#6a5846" strokeWidth="1.2" />
+        <circle cx="665" cy="532" r="12.5" fill="url(#g-knob)" />
+        <line x1="665" y1="522" x2="665" y2="542" stroke="#c8942f" strokeWidth="3" strokeLinecap="round" transform="rotate(35 665 532)" />
+      </g>
+
+      {/* Small Contrast/Volume Knobs + Power LED */}
+      <circle cx="655" cy="572" r="6" fill="url(#g-knob)" stroke="#5c4b3a" strokeWidth="1" />
+      <circle cx="675" cy="572" r="6" fill="url(#g-knob)" stroke="#5c4b3a" strokeWidth="1" />
+      <circle cx="665" cy="594" r="3.2" fill="#e8593c" />
+      <text x="665" y="618" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="8" fill="#c9a55b" letterSpacing="1.5">
+        NEPTUN
+      </text>
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Phích Rạng Đông & Bộ Ấm Chén Trà (Coffee / Tea & Guestbook)         */
+/* ------------------------------------------------------------------ */
+function PhichAndTea() {
+  return (
+    <g>
+      {/* Phích Rạng Đông Shadow */}
+      <ellipse cx="818" cy="706" rx="34" ry="9" fill="#0d0602" opacity="0.52" filter="url(#f-blur-2)" />
+
+      {/* Phích Nước Rạng Đông */}
+      <g filter="url(#f-shadow-sm)">
+        {/* Handle */}
+        <path
+          d="M844,532 C868,536 868,618 844,628"
+          fill="none"
+          stroke="#d7dcdf"
+          strokeWidth="7"
+          strokeLinecap="round"
+        />
+        <path
+          d="M844,532 C868,536 868,618 844,628"
+          fill="none"
+          stroke="#6a7178"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        {/* Body Cylinder */}
+        <rect x="790" y="514" width="56" height="186" rx="4" fill="url(#g-phich)" stroke="#42090b" strokeWidth="1.5" />
+        {/* Floral Gold-and-Cream Peony Medallion clipped to body */}
+        <g clipPath="url(#cp-phich)">
+          <line x1="790" y1="530" x2="846" y2="530" stroke="url(#g-gold)" strokeWidth="2.5" />
+          <line x1="790" y1="684" x2="846" y2="684" stroke="url(#g-gold)" strokeWidth="2.5" />
+          <ellipse cx="818" cy="604" rx="18" ry="26" fill="none" stroke="url(#g-gold)" strokeWidth="1.2" opacity="0.85" />
+          {/* Stylized Hoa Mẫu Đơn (peony) */}
+          <circle cx="818" cy="596" r="9" fill="#f7c873" opacity="0.9" />
+          <circle cx="813" cy="592" r="5" fill="#fce4a6" opacity="0.85" />
+          <circle cx="823" cy="598" r="5" fill="#e87a5d" opacity="0.85" />
+          <path d="M818,606 Q812,620 806,626 M818,606 Q825,618 830,624" stroke="#538f5a" strokeWidth="2" fill="none" />
+          <text x="818" y="674" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="7.5" fill="#fae29c" letterSpacing="1">
+            RẠNG ĐÔNG
+          </text>
+        </g>
+        {/* Chrome Shoulder, Collar & Red Plastic Cup Lid */}
+        <path d="M790,516 L798,494 H838 L846,516 Z" fill="url(#g-cyl-chrome)" stroke="#4c5258" strokeWidth="1.2" />
+        <rect x="800" y="476" width="36" height="19" rx="3" fill="url(#g-phich)" stroke="#4d0d0f" strokeWidth="1.2" />
+        <rect x="798" y="492" width="40" height="4" rx="1.5" fill="url(#g-cyl-chrome)" />
+        {/* Bottom Chrome Rim */}
+        <rect x="789" y="694" width="58" height="8" rx="2" fill="url(#g-cyl-chrome)" />
+      </g>
+
+      {/* Brushed Aluminum Tea Tray (Khay nhôm) */}
+      <ellipse cx="944" cy="708" rx="88" ry="22" fill="#0d0602" opacity="0.48" filter="url(#f-blur-4)" />
+      <ellipse cx="944" cy="702" rx="86" ry="20" fill="url(#g-tray)" stroke="#6c7278" strokeWidth="2" />
+      <ellipse cx="944" cy="702" rx="76" ry="15" fill="none" stroke="#f5f7f8" strokeWidth="1" opacity="0.7" />
+
+      {/* Porcelain Teapot (Ấm trà Bát Tràng men trắng vẽ xanh) */}
+      <g>
+        <ellipse cx="916" cy="698" rx="26" ry="7" fill="#4b4f52" opacity="0.45" />
+        {/* Spout */}
+        <path d="M894,678 C878,672 874,656 878,648 C884,652 886,662 898,666 Z" fill="url(#g-porcelain)" stroke="#9e9687" strokeWidth="1.2" />
+        {/* Handle */}
+        <path d="M936,662 C954,660 956,686 936,690" fill="none" stroke="#e4dfd4" strokeWidth="5.5" strokeLinecap="round" />
+        {/* Body */}
+        <ellipse cx="916" cy="676" rx="26" ry="22" fill="url(#g-porcelain)" stroke="#a8a090" strokeWidth="1.4" />
+        {/* Blue cobalt floral stripe */}
+        <path d="M893,676 Q916,684 939,676" fill="none" stroke="#2c599d" strokeWidth="1.8" opacity="0.78" />
+        <circle cx="916" cy="673" r="4" fill="#2c599d" opacity="0.65" />
+        {/* Lid & Knob */}
+        <ellipse cx="916" cy="656" rx="15" ry="4.5" fill="#f7f4ec" stroke="#aba393" strokeWidth="1.2" />
+        <circle cx="916" cy="650" r="4.5" fill="url(#g-porcelain)" stroke="#9e9687" strokeWidth="1" />
+      </g>
+
+      {/* Two Small Porcelain Tea Cups (Chén hạt mít) */}
+      {[
+        { cx: 974, cy: 694 },
+        { cx: 1002, cy: 702 },
+      ].map((c, idx) => (
+        <g key={idx}>
+          <ellipse cx={c.cx} cy={c.cy + 8} rx="12" ry="3.5" fill="#4b4f52" opacity="0.4" />
+          <path
+            d={`M${c.cx - 11},${c.cy - 6} Q${c.cx - 10},${c.cy + 8} ${c.cx},${c.cy + 8} Q${c.cx + 10},${c.cy + 8} ${c.cx + 11},${c.cy - 6} Z`}
+            fill="url(#g-porcelain)"
+            stroke="#a8a090"
+            strokeWidth="1.1"
+          />
+          <ellipse cx={c.cx} cy={c.cy - 6} rx="11" ry="3.2" fill="#f8f5ee" stroke="#2c599d" strokeWidth="0.9" />
+          {/* Golden green tea inside */}
+          <ellipse cx={c.cx} cy={c.cy - 5.5} rx="8.5" ry="2.2" fill="#9a7228" opacity="0.85" />
+        </g>
+      ))}
+
+      {/* Rising Steam Wisps */}
+      <g fill="none" stroke="#fff6e2" strokeWidth="2.2" strokeLinecap="round" pointerEvents="none">
+        <path d="M972,684 Q966,668 975,654 Q982,642 973,628" className="steam" />
+        <path d="M916,646 Q908,628 918,612 Q926,598 916,584" className="steam steam-d" />
+        <path d="M1002,690 Q1009,676 1000,662" className="steam steam-dd" />
+      </g>
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Open Notebook, Cửu Long Inkwell & Kim Tinh Fountain Pen (About Me)  */
+/* ------------------------------------------------------------------ */
+function NotebookAndInk() {
+  return (
+    <g>
+      {/* Notebook Contact Shadow */}
+      <path d="M748,744 L1068,732 L1096,866 L724,880 Z" fill="#0d0602" opacity="0.52" filter="url(#f-blur-4)" />
+
+      {/* Open Hardcover Notebook in 2.5D Perspective */}
+      <g transform="rotate(-3 905 805)">
+        {/* Dark Cloth Cover */}
+        <path d="M744,736 L1062,732 L1082,860 L728,866 Z" fill="#4f2219" stroke="#260e0a" strokeWidth="2.5" />
+        {/* Left Cream Paper Page */}
+        <path d="M754,742 L904,744 L904,852 L738,856 Z" fill="url(#g-paper)" stroke="#8e7652" strokeWidth="1.2" />
+        {/* Right Cream Paper Page */}
+        <path d="M904,744 L1054,738 L1070,848 L904,852 Z" fill="#f3e7c9" stroke="#8e7652" strokeWidth="1.2" />
+        {/* Spine Crease Shadow */}
+        <path d="M894,744 L914,744 L914,852 L894,852 Z" fill="#3a210f" opacity="0.22" />
+        <line x1="904" y1="742" x2="904" y2="854" stroke="#6c5134" strokeWidth="2" />
+
+        {/* Blue Ruled Lines & Red Margin */}
+        <line x1="774" y1="744" x2="762" y2="854" stroke="#c85a53" strokeWidth="1" opacity="0.65" />
+        {Array.from({ length: 6 }).map((_, i) => (
+          <g key={i} stroke="#7e9bb0" strokeWidth="0.9" opacity="0.55">
+            <line x1={760 - i * 1.8} y1={768 + i * 14} x2="894" y2={768 + i * 14} />
+            <line x1="914" y1={768 + i * 14} x2={1048 + i * 2} y2={766 + i * 14} />
+          </g>
+        ))}
+
+        {/* Handwritten Ink Titles */}
+        <text x="782" y="762" fontFamily="Patrick Hand, cursive" fontSize="14.5" fill="#2b2119" fontWeight="700">
+          Lý lịch & Sổ tay
+        </text>
+        <text x="782" y="782" fontFamily="Patrick Hand, cursive" fontSize="12" fill="#463526">
+          thangnct · Hà Nội
+        </text>
+        <text x="922" y="762" fontFamily="Patrick Hand, cursive" fontSize="14.5" fill="#2b2119" fontWeight="700">
+          Quá trình công tác
+        </text>
+        {/* Small red approval stamp on right page */}
+        <circle cx="1018" cy="822" r="15" fill="none" stroke="#c4221c" strokeWidth="1.5" opacity="0.72" />
+        <circle cx="1018" cy="822" r="10" fill="none" stroke="#c4221c" strokeWidth="0.8" opacity="0.6" />
+
+        {/* Red Silk Ribbon Bookmark */}
+        <path d="M901,852 L909,852 L914,884 L905,876 L897,884 Z" fill="#b8221c" stroke="#5e100d" strokeWidth="1" />
+      </g>
+
+      {/* Lọ Mực Cửu Long (Blue Glass Inkwell) */}
+      <g>
+        <ellipse cx="1102" cy="786" rx="22" ry="7" fill="#0d0602" opacity="0.5" />
+        <rect x="1084" y="746" width="36" height="38" rx="6" fill="url(#g-inkglass)" stroke="#080d24" strokeWidth="1.6" />
+        {/* Vintage paper label */}
+        <rect x="1088" y="756" width="28" height="18" rx="1.5" fill="#f3e8cc" />
+        <text x="1102" y="768" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="7" fontWeight="700" fill="#182b6e">
+          CỬU LONG
+        </text>
+        {/* Bakelite Cap */}
+        <rect x="1091" y="734" width="22" height="13" rx="3" fill="url(#g-bakelite)" />
+        {/* Glass glint */}
+        <line x1="1089" y1="750" x2="1089" y2="778" stroke="#85a2ff" strokeWidth="2" opacity="0.45" />
+      </g>
+
+      {/* Bút Máy Kim Tinh (Classic Green/Gold Fountain Pen) */}
+      <g transform="rotate(-14 1054 832)">
+        <rect x="974" y="828" width="128" height="10" rx="5" fill="#1a5c3d" stroke="#0c2b1d" strokeWidth="1.5" />
+        <rect x="1058" y="827" width="8" height="12" fill="url(#g-gold)" />
+        <polygon points="1102,829 1122,833 1102,837" fill="url(#g-gold)" stroke="#6b4a10" strokeWidth="0.8" />
+        <line x1="984" y1="831" x2="1052" y2="831" stroke="#6cc997" strokeWidth="1.5" opacity="0.5" />
+      </g>
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Black Bakelite Rotary Telephone (Điện thoại quay số — Contact)      */
+/* ------------------------------------------------------------------ */
+function RotaryPhone() {
+  const cx = 1236
+  const cy = 746
+  return (
+    <g>
+      {/* Contact Shadow */}
+      <ellipse cx="1238" cy="816" rx="116" ry="22" fill="#0b0502" opacity="0.62" filter="url(#f-blur-4)" />
+
+      {/* Coiled Phone Cord */}
+      <path
+        d="M1134,768 Q1112,786 1128,798 Q1144,810 1122,824 Q1100,836 1118,850"
+        fill="none"
+        stroke="#181818"
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
+      <path
+        d="M1134,768 Q1112,786 1128,798 Q1144,810 1122,824 Q1100,836 1118,850"
+        fill="none"
+        stroke="#4a4a4a"
+        strokeWidth="1.4"
+        strokeDasharray="4 8"
+      />
+
+      {/* Sculpted Bakelite Base */}
+      <g filter="url(#f-shadow)">
+        <path
+          d="M1160,688 L1312,688 L1344,798 Q1346,812 1330,814 L1142,814 Q1126,812 1128,798 Z"
+          fill="url(#g-bakelite)"
+          stroke="#050505"
+          strokeWidth="2"
+        />
+      </g>
+      {/* Subtle glossy bakelite shoulder reflection */}
+      <path d="M1164,696 L1308,696 L1328,754 L1144,754 Z" fill="#ffffff" opacity="0.06" />
+
+      {/* Brass Cradle Forks */}
+      <rect x="1182" y="668" width="12" height="24" rx="3" fill="url(#g-gold)" />
+      <rect x="1278" y="668" width="12" height="24" rx="3" fill="url(#g-gold)" />
+
+      {/* Iconic Curved Bakelite Handset resting on top */}
+      <g filter="url(#f-shadow-sm)">
+        <path
+          d="M1120,664 C1120,628 1352,628 1352,664 L1352,676 C1352,692 1304,694 1296,676 C1288,660 1184,660 1176,676 C1168,694 1120,692 1120,676 Z"
+          fill="url(#g-bakelite)"
+          stroke="#050505"
+          strokeWidth="2"
+        />
+        {/* Specular highlight curve on handset */}
+        <path
+          d="M1146,648 C1190,636 1282,636 1326,648"
+          fill="none"
+          stroke="#ffffff"
+          strokeWidth="3"
+          strokeLinecap="round"
+          opacity="0.22"
+        />
+      </g>
+
+      {/* Rotary Dial Assembly */}
+      <circle cx={cx} cy={cy} r="44" fill="#d9d1bf" stroke="#5c5346" strokeWidth="2.5" />
+      <circle cx={cx} cy={cy} r="41" fill="none" stroke="#1f1b18" strokeWidth="1.2" opacity="0.5" />
+      {/* Center Paper Number Card */}
+      <circle cx={cx} cy={cy} r="17" fill="#f7eed8" stroke="#8c7a5c" strokeWidth="1.2" />
+      <text x={cx} y={cy - 2} textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="6.5" fill="#8c251c" fontWeight="700">
+        BƯU ĐIỆN
+      </text>
+      <text x={cx} y={cy + 7} textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="6.5" fill="#2b1e14" fontWeight="700">
+        THANGNCT
+      </text>
+
+      {/* 10 Finger Holes around dial */}
+      {Array.from({ length: 10 }).map((_, i) => {
+        const deg = -55 + i * 26.5
+        const rad = (deg * Math.PI) / 180
+        const hx = cx + Math.cos(rad) * 30
+        const hy = cy + Math.sin(rad) * 30
+        return (
+          <g key={i}>
+            <circle cx={hx} cy={hy} r="5.2" fill="#171412" stroke="#f5efe2" strokeWidth="1.1" />
+            <text
+              x={hx}
+              y={hy + 2.3}
+              textAnchor="middle"
+              fontFamily="JetBrains Mono, monospace"
+              fontSize="6"
+              fill="#f3e7c9"
+            >
+              {(i + 1) % 10}
+            </text>
+          </g>
+        )
+      })}
+      {/* Chrome Finger Stop */}
+      <path d={`M${cx + 26},${cy + 26} L${cx + 42},${cy + 36}`} stroke="url(#g-chrome)" strokeWidth="4" strokeLinecap="round" />
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Green Enamel Gooseneck Desk Lamp (Đèn bàn chụp sắt tráng men xanh)  */
+/* ------------------------------------------------------------------ */
+function EnamelLamp({ lampOn }: { lampOn: boolean }) {
+  return (
+    <g>
+      {/* Base Shadow */}
+      <ellipse cx="1474" cy="756" rx="68" ry="18" fill="#0d0602" opacity="0.56" filter="url(#f-blur-4)" />
+
+      {/* Heavy Enamel Base */}
+      <ellipse cx="1474" cy="748" rx="60" ry="16" fill="#143825" stroke="#0b2015" strokeWidth="2" />
+      <path d="M1422,746 Q1474,710 1526,746 Z" fill="url(#g-enamel)" stroke="#0e291b" strokeWidth="2" />
+      {/* Push Switch Button on Base */}
+      <rect x="1450" y="736" width="12" height="7" rx="2" fill={lampOn ? '#e8593c' : '#262626'} stroke="#111" strokeWidth="1" />
+
+      {/* Flexible Chrome Gooseneck Arm */}
+      <path
+        d="M1474,724 C1508,636 1524,522 1468,454 C1448,430 1424,428 1408,448"
+        fill="none"
+        stroke="#2a2d30"
+        strokeWidth="15"
+        strokeLinecap="round"
+      />
+      <path
+        d="M1474,724 C1508,636 1524,522 1468,454 C1448,430 1424,428 1408,448"
+        fill="none"
+        stroke="url(#g-cyl-chrome)"
+        strokeWidth="11"
+        strokeLinecap="round"
+        strokeDasharray="3 2"
+      />
+
+      {/* Iconic Green Enamel Shade (Chụp sắt tráng men) */}
+      <g filter="url(#f-shadow-sm)">
+        <path
+          d="M1324,504 C1338,440 1390,420 1438,446 L1472,512 C1430,524 1362,520 1324,504 Z"
+          fill="url(#g-enamel)"
+          stroke="#0f2b1c"
+          strokeWidth="2.5"
+        />
+        {/* Specular enamel gloss */}
+        <path
+          d="M1348,480 C1364,452 1394,442 1422,452"
+          fill="none"
+          stroke="#a8e8c0"
+          strokeWidth="4"
+          strokeLinecap="round"
+          opacity="0.4"
+        />
+      </g>
+
+      {/* White Enamel Underside Rim + Bulb */}
+      <ellipse cx="1398" cy="510" rx="72" ry="15" fill={lampOn ? '#fff8df' : '#7a8078'} stroke="#183d29" strokeWidth="2" />
+      <ellipse cx="1398" cy="512" rx="22" ry="13" fill={lampOn ? '#fff7d1' : '#585c55'} />
+      {lampOn && <circle cx="1398" cy="516" r="46" fill="url(#g-bulb-glow)" className="bulb-glow" pointerEvents="none" />}
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+
+export const DeskLayer = memo(function DeskLayer({ lampOn, radioPlaying, timeString, ...hs }: DeskLayerProps) {
+  return (
+    <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="scene-svg">
+      {/* WOODEN STUDY DESK SURFACE */}
+      <g>
+        {/* Top plane in subtle perspective */}
+        <polygon points="-240,626 1840,626 1920,910 -320,910" fill="url(#g-desk)" />
+        <polygon points="-240,626 1840,626 1920,910 -320,910" fill="#000" filter="url(#f-wood)" opacity="0.52" />
+        {/* Plank seams */}
+        <line x1="-240" y1="692" x2="1840" y2="692" stroke="#1f1006" strokeWidth="1.5" opacity="0.4" />
+        <line x1="-240" y1="772" x2="1840" y2="772" stroke="#1f1006" strokeWidth="1.5" opacity="0.38" />
+        <line x1="-240" y1="858" x2="1840" y2="858" stroke="#1f1006" strokeWidth="1.8" opacity="0.35" />
+        {/* Back wall contact shadow on desk */}
+        <rect x="-240" y="626" width="2080" height="42" fill="url(#g-desk-back)" />
+        {/* Desk Front Apron Edge */}
+        <rect x="-240" y="886" width="2080" height="28" fill="#321b0d" />
+        <line x1="-240" y1="886" x2="1840" y2="886" stroke="#b37b4b" strokeWidth="2" opacity="0.35" />
+      </g>
+
+      {/* 1. WOODEN TUBE RADIO */}
+      <Hotspot {...hs} id="radio" label="Đài bán dẫn gỗ — Nhạc Lofi & mục Now" beacon={[196, 514]}>
+        <TubeRadio playing={radioPlaying} />
+      </Hotspot>
+
+      {/* 2. BLACK & WHITE TUBE TV (PRODUCTS) */}
+      <Hotspot {...hs} id="products" label="Tivi đen trắng — Kho sản phẩm" beacon={[534, 386]}>
+        <TubeTV timeString={timeString} />
+      </Hotspot>
+
+      {/* 3. PHÍCH RẠNG ĐÔNG & BỘ ẤM CHÉN TRÀ */}
+      <Hotspot {...hs} id="coffee" label="Phích Rạng Đông & bộ trà — Chạm chén & Lưu bút" beacon={[818, 492]}>
+        <PhichAndTea />
+      </Hotspot>
+
+      {/* 4. OPEN NOTEBOOK & INKWELL (ABOUT ME) */}
+      <Hotspot {...hs} id="about" label="Sổ tay & lọ mực Cửu Long — Giới thiệu bản thân" beacon={[904, 756]}>
+        <NotebookAndInk />
+      </Hotspot>
+
+      {/* 5. BLACK BAKELITE ROTARY PHONE (CONTACT & SOCIALS) */}
+      <Hotspot {...hs} id="contact" label="Điện thoại quay số — Liên hệ & Mạng xã hội" beacon={[1236, 650]}>
+        <RotaryPhone />
+      </Hotspot>
+
+      {/* 6. GREEN ENAMEL DESK LAMP */}
+      <Hotspot {...hs} id="lamp" label={lampOn ? 'Đèn bàn tráng men — Bấm để tắt' : 'Đèn bàn tráng men — Bấm để bật'}>
+        <EnamelLamp lampOn={lampOn} />
+      </Hotspot>
+    </svg>
+  )
+})
