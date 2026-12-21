@@ -225,6 +225,8 @@ export default function App() {
       soundEngine.playPageFlip()
     } else if (id === 'camera') {
       soundEngine.playShutter()
+    } else if (id === 'football') {
+      soundEngine.playWhistle()
     } else if (id === 'radio') {
       soundEngine.playTapeClunk()
     } else if (id === 'coffee') {

@@ -143,8 +143,16 @@ export const SCENE_ITEMS: Record<SceneHotspotId, SceneItemMeta> = {
     title: 'Công Tắc Đèn Tuýp Trần',
     actionLabel: 'Bật / tắt đèn tuýp trần',
     monologue:
-      'Công tắc điện nổi đi dây sứ trắng đặc trưng khu tập thể — bấm tách một cái để bật tắt đèn tuýp trần sáng cả gian phòng.',
+      'Công tắc điện nổi đi dây sứ trắng quen thuộc — bấm tách một cái để bật tắt đèn tuýp trần sáng cả gian phòng.',
     focus: { x: 52, y: 46, zoom: 1 },
+  },
+  football: {
+    id: 'football',
+    title: 'Góc Chelsea FC & Fernando Torres #9',
+    actionLabel: 'Xem lịch thi đấu Chelsea & ký ức El Niño',
+    monologue:
+      'Chiếc áo số 9 Fernando Torres và màu xanh Stamford Bridge treo trang trọng trên tường. Bấm vào xem lịch thi đấu Chelsea và khoảnh khắc Camp Nou 90+2’!',
+    focus: { x: 91, y: 39, zoom: 2.45 },
   },
 }
 

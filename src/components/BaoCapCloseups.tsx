@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
@@ -52,6 +52,12 @@ import type { GuestbookEntry } from '../lib/firebase'
 import { soundEngine } from '../lib/soundEngine'
 import { SocialIcon } from './SocialIcons'
 import { ProductCrtPreview } from './ProductCrtPreview'
+import {
+  fetchChelseaSchedule,
+  getFallbackChelseaSchedule,
+  TORRES_MOMENTS,
+  type ChelseaScheduleData,
+} from '../lib/football'
 
 interface BaoCapCloseupsProps {
   activeModal: ModalType | null
@@ -139,6 +145,29 @@ export function BaoCapCloseups({
   const [filmIdx, setFilmIdx] = useState(0)
   const [shutterFlash, setShutterFlash] = useState(false)
   const [shotCount, setShotCount] = useState(24)
+
+  // Chelsea FC & Fernando Torres #9 state
+  const [footballTab, setFootballTab] = useState<'schedule' | 'torres'>('schedule')
+  const [chelseaData, setChelseaData] = useState<ChelseaScheduleData>(() => getFallbackChelseaSchedule())
+  const [goalCelebration, setGoalCelebration] = useState(false)
+
+  useEffect(() => {
+    if (activeModal !== 'football') return
+    let cancelled = false
+    void fetchChelseaSchedule().then((data) => {
+      if (!cancelled) setChelseaData(data)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [activeModal])
+
+  const handleCelebrateCampNou = () => {
+    soundEngine.playWhistle()
+    window.setTimeout(() => soundEngine.playAchievement(), 220)
+    setGoalCelebration(true)
+    window.setTimeout(() => setGoalCelebration(false), 3200)
+  }
 
   const handleCameraSnap = () => {
     soundEngine.playShutter()
@@ -1809,6 +1838,225 @@ export function BaoCapCloseups({
                     <p className="mt-1.5 text-xs leading-relaxed text-[#3a2618]">{item.body}</p>
                   </article>
                 ))}
+              </div>
+            </motion.div>
+          )}
+
+          {/* ================================================================= */}
+          {/* 12. GÓC BÓNG ĐÁ — CHELSEA FC & FERNANDO TORRES #9 (EL NIÑO)       */}
+          {/* ================================================================= */}
+          {activeModal === 'football' && (
+            <motion.div
+              key="closeup-football"
+              initial={{ opacity: 0, scale: 0.84, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.88, y: 18 }}
+              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-[80dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border-2 border-[#dba111] bg-gradient-to-b from-[#043b7d] via-[#032c5e] to-[#021b3a] text-[#f2f6fc] shadow-[0_32px_90px_rgba(0,0,0,0.92)]"
+            >
+              {/* Chelsea Royal Blue & Gold Header */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dba111]/40 bg-[#022652] px-4 py-3 sm:px-5">
+                <div>
+                  <div className="font-poster text-base font-bold tracking-[0.2em] text-[#f7da84] uppercase sm:text-lg">
+                    ⚽ CHELSEA FC · FERNANDO TORRES #9
+                  </div>
+                  <div className="font-mono-vn text-[10px] text-sky-200/80">
+                    KEEP THE BLUE FLAG FLYING HIGH · {chelseaData.isLive ? 'Trực tiếp · Ngoại hạng Anh' : 'Lịch tiêu biểu'}
+                  </div>
+                </div>
+
+                {/* Tab Switcher */}
+                <div className="flex items-center gap-1 rounded-lg bg-black/30 p-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick()
+                      setFootballTab('schedule')
+                    }}
+                    className={`rounded-md px-3 py-1 text-xs font-bold transition ${
+                      footballTab === 'schedule'
+                        ? 'bg-[#dba111] text-[#051a36] shadow'
+                        : 'text-sky-100/80 hover:text-white'
+                    }`}
+                  >
+                    Lịch thi đấu
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playClick()
+                      setFootballTab('torres')
+                    }}
+                    className={`rounded-md px-3 py-1 text-xs font-bold transition ${
+                      footballTab === 'torres'
+                        ? 'bg-[#dba111] text-[#051a36] shadow'
+                        : 'text-sky-100/80 hover:text-white'
+                    }`}
+                  >
+                    El Niño #9
+                  </button>
+                </div>
+              </div>
+
+              <div className="retro-scroll flex-1 overflow-y-auto p-4 sm:p-5">
+                {footballTab === 'schedule' ? (
+                  <div className="space-y-4">
+                    {/* Upcoming Fixtures */}
+                    <div>
+                      <div className="mb-2 flex items-center justify-between font-poster text-xs tracking-widest text-[#f7da84] uppercase">
+                        <span>TRẬN SẮP ĐÁ (GIỜ VIỆT NAM)</span>
+                        <span className="font-mono-vn text-[10px] text-sky-200/75">PREMIER LEAGUE</span>
+                      </div>
+                      <div className="space-y-2">
+                        {chelseaData.upcoming.map((m) => (
+                          <div
+                            key={m.id}
+                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-300/20 bg-white/8 px-3.5 py-2.5"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-sm font-bold text-white">
+                                <span className={m.isChelseaHome ? 'text-[#f7da84]' : ''}>{m.homeTeam}</span>
+                                <span className="mx-2 text-xs text-sky-300/70">vs</span>
+                                <span className={!m.isChelseaHome ? 'text-[#f7da84]' : ''}>{m.awayTeam}</span>
+                              </div>
+                              <div className="mt-0.5 text-[11px] text-sky-200/75">
+                                {m.isChelseaHome ? '🏟️ Sân nhà Stamford Bridge' : `✈️ ${m.venue}`}
+                              </div>
+                            </div>
+                            <div className="text-right font-mono-vn">
+                              <div className="text-xs font-bold text-[#f7da84]">{m.timeLabel}</div>
+                              <div className="text-[10px] text-sky-200/80">{m.dateLabel}</div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Recent Results */}
+                    <div>
+                      <div className="mb-2 font-poster text-xs tracking-widest text-sky-200/90 uppercase">
+                        KẾT QUẢ GẦN ĐÂY
+                      </div>
+                      <div className="space-y-2">
+                        {chelseaData.recent.map((m) => (
+                          <div
+                            key={m.id}
+                            className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/25 px-3.5 py-2.5 text-xs"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="font-semibold text-white">
+                                <span className={m.isChelseaHome ? 'text-[#f7da84]' : ''}>{m.homeTeam}</span>
+                                <span className="mx-2 rounded bg-white/12 px-2 py-0.5 font-mono-vn font-bold text-white">
+                                  {m.homeScore} – {m.awayScore}
+                                </span>
+                                <span className={!m.isChelseaHome ? 'text-[#f7da84]' : ''}>{m.awayTeam}</span>
+                              </div>
+                              <div className="mt-0.5 font-mono-vn text-[10px] text-sky-200/70">{m.dateLabel}</div>
+                            </div>
+                            {m.outcome && (
+                              <span
+                                className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono-vn text-[10px] font-bold ${
+                                  m.outcome === 'W'
+                                    ? 'bg-emerald-400/20 text-emerald-300'
+                                    : m.outcome === 'D'
+                                      ? 'bg-amber-400/20 text-amber-200'
+                                      : 'bg-rose-400/20 text-rose-300'
+                                }`}
+                              >
+                                {m.outcome === 'W' ? 'THẮNG' : m.outcome === 'D' ? 'HÒA' : 'THUA'}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {/* Fernando Torres #9 Tribute Banner */}
+                    <div className="flex flex-col items-center gap-4 rounded-xl border border-[#dba111]/45 bg-[#022047] p-4 sm:flex-row">
+                      {/* Stylized Chelsea #9 Jersey SVG */}
+                      <svg viewBox="0 0 110 124" className="h-28 w-24 shrink-0" aria-hidden="true">
+                        <path
+                          d="M28,16 L41,10 Q55,20 69,10 L82,16 L104,36 L90,54 L82,46 V114 H28 V46 L20,54 L6,36 Z"
+                          fill="#0a58b8"
+                          stroke="#ffffff"
+                          strokeWidth="2.2"
+                        />
+                        <path d="M41,10 Q55,22 69,10" fill="none" stroke="#ffffff" strokeWidth="3.5" />
+                        <line x1="29" y1="16" x2="10" y2="35" stroke="#dba111" strokeWidth="2.2" />
+                        <line x1="81" y1="16" x2="100" y2="35" stroke="#dba111" strokeWidth="2.2" />
+                        <text x="55" y="42" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="13" fontWeight="700" fill="#ffffff" letterSpacing="2">
+                          TORRES
+                        </text>
+                        <text x="55" y="96" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="54" fontWeight="700" fill="#ffffff">
+                          9
+                        </text>
+                      </svg>
+
+                      <div className="text-center sm:text-left">
+                        <div className="font-mono-vn text-[11px] font-bold tracking-widest text-[#f7da84] uppercase">
+                          EL NIÑO · CHELSEA FC (2011–2015)
+                        </div>
+                        <h3 className="mt-0.5 font-poster text-2xl font-bold tracking-wide text-white">
+                          FERNANDO TORRES #9
+                        </h3>
+                        <p className="mt-1 font-serif-vn text-xs italic leading-relaxed text-sky-100/85">
+                          “Bàn thắng phút 90+2 tại Camp Nou đã khắc tên El Niño mãi mãi trong trái tim người hâm mộ The Blues.”
+                        </p>
+                        <div className="mt-2.5 flex flex-wrap justify-center gap-1.5 sm:justify-start">
+                          {['🏆 Champions League 2012', '🏆 Europa League 2013', '🏆 FA Cup 2012'].map((cup) => (
+                            <span
+                              key={cup}
+                              className="rounded-full border border-[#dba111]/45 bg-[#dba111]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#fae196]"
+                            >
+                              {cup}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Iconic Moments */}
+                    <div className="space-y-2.5">
+                      {TORRES_MOMENTS.map((item) => (
+                        <div key={item.year} className="rounded-xl border border-white/15 bg-white/6 p-3.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-poster text-sm font-bold tracking-wide text-[#f7da84]">
+                              {item.title}
+                            </span>
+                            <span className="font-mono-vn text-[10px] text-sky-200/80">{item.year}</span>
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed text-sky-100/85">{item.detail}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Interactive Camp Nou 90+2' Celebration Button */}
+                    <div className="flex flex-col items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleCelebrateCampNou}
+                        className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-b from-[#f7da84] to-[#dba111] px-5 py-2.5 font-poster text-xs font-bold tracking-wider text-[#051a36] shadow-lg transition hover:brightness-105 active:scale-95"
+                      >
+                        <span>⚽ TÁI HIỆN KHOẢNH KHẮC CAMP NOU 90+2’</span>
+                      </button>
+                      <AnimatePresence>
+                        {goalCelebration && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0 }}
+                            className="rounded-lg border border-[#f7da84]/50 bg-[#dba111]/20 px-4 py-2 text-center font-serif-vn text-xs italic text-[#fff3cc]"
+                          >
+                            “OHHHHHH! UNBELIEVABLE!! Fernando Torres đưa Chelsea vào Chung kết Munich 2012!! 💙”
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </div>
+                )}
               </div>
             </motion.div>
           )}

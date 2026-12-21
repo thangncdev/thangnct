@@ -441,6 +441,33 @@ class RetroSoundEngine {
     this.burst(t + 0.055, 0.045, 0.36, 'bandpass', 2400, 1.8)
   }
 
+  playWhistle() {
+    const ctx = this.ensure()
+    if (!ctx || !this.master) return
+    const t = ctx.currentTime
+    // Crisp referee whistle trill
+    const o = ctx.createOscillator()
+    const lfo = ctx.createOscillator()
+    const lfoGain = ctx.createGain()
+    const g = ctx.createGain()
+    o.type = 'sine'
+    o.frequency.setValueAtTime(2850, t)
+    lfo.frequency.setValueAtTime(36, t)
+    lfoGain.gain.setValueAtTime(140, t)
+    lfo.connect(lfoGain)
+    lfoGain.connect(o.frequency)
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(0.11, t + 0.02)
+    g.gain.setValueAtTime(0.11, t + 0.24)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.34)
+    o.connect(g)
+    g.connect(this.master)
+    o.start(t)
+    lfo.start(t)
+    o.stop(t + 0.36)
+    lfo.stop(t + 0.36)
+  }
+
   playFluorescentSwitch(on: boolean) {
     const ctx = this.ensure()
     if (!ctx) return

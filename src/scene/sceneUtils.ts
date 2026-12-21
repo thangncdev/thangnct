@@ -13,6 +13,7 @@ export type ModalType =
   | 'certificate'
   | 'camera'
   | 'newspaper'
+  | 'football'
 
 export type SceneHotspotId = ModalType | 'lamp' | 'clock' | 'cat' | 'fan' | 'wallSwitch'
 
@@ -28,6 +29,7 @@ export const QUEST_ITEMS: ModalType[] = [
   'certificate',
   'camera',
   'newspaper',
+  'football',
 ]
 
 /** Colour palette per time-of-day, exposed as CSS variables to every SVG layer. */
