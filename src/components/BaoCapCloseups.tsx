@@ -5,7 +5,11 @@ import {
   ExternalLink,
   Heart,
   CloudRain,
+  CloudSun,
+  Cloud,
+  CloudLightning,
   Sun,
+  Sunset,
   Moon,
   Sparkles,
   Copy,
@@ -29,10 +33,17 @@ import {
 } from '../data/content'
 import type { ModalType } from '../scene/sceneUtils'
 import type { VietnameseDateInfo } from '../lib/lunarCalendar'
-import { VIETNAM_CITIES, type CityConfig, type SceneMood, type WeatherData } from '../lib/weather'
+import {
+  VIETNAM_CITIES,
+  type CityConfig,
+  type SceneMood,
+  type WeatherData,
+  type WeatherIconKind,
+} from '../lib/weather'
 import type { GuestbookEntry } from '../lib/firebase'
 import { soundEngine } from '../lib/soundEngine'
 import { SocialIcon } from './SocialIcons'
+import { ProductCrtPreview } from './ProductCrtPreview'
 
 interface BaoCapCloseupsProps {
   activeModal: ModalType | null
@@ -99,7 +110,12 @@ export function BaoCapCloseups({
   // Rotary phone state
   const [dialAngle, setDialAngle] = useState(0)
   const [dialingSocial, setDialingSocial] = useState<SocialLink | null>(null)
+  const [dialNote, setDialNote] = useState<string | null>(null)
   const [copiedEmail, setCopiedEmail] = useState(false)
+
+  // Radio dual-knob rotation visuals
+  const [volumeKnobDeg, setVolumeKnobDeg] = useState(35)
+  const [tunerKnobDeg, setTunerKnobDeg] = useState(-20)
 
   // Tea / Guestbook state
   const [guestName, setGuestName] = useState('')
@@ -144,13 +160,23 @@ export function BaoCapCloseups({
   const handleDialSocial = (social: SocialLink, digit: number) => {
     soundEngine.playDial(digit)
     setDialingSocial(social)
-    setDialAngle(52 + digit * 28)
-    window.setTimeout(() => setDialAngle(0), 340)
+    setDialNote(null)
+    setDialAngle(46 + digit * 24)
+    window.setTimeout(() => setDialAngle(0), 360)
     if (social.id === 'email') {
       void navigator.clipboard.writeText(PROFILE.email)
       setCopiedEmail(true)
       window.setTimeout(() => setCopiedEmail(false), 2200)
     }
+  }
+
+  const handleDialExtraDigit = (digit: number, label: string) => {
+    const pulses = digit === 0 ? 10 : digit
+    soundEngine.playDial(pulses)
+    setDialingSocial(null)
+    setDialNote(label)
+    setDialAngle(46 + pulses * 22)
+    window.setTimeout(() => setDialAngle(0), 380)
   }
 
   const handlePourTea = () => {
@@ -218,8 +244,8 @@ export function BaoCapCloseups({
             >
               <div className="grid max-h-[72vh] flex-1 gap-4 md:grid-cols-12">
                 {/* Monochrome Curved CRT Screen */}
-                <div className="crt-screen relative flex flex-col overflow-hidden rounded-[22px] border-[6px] border-[#1b1510] md:col-span-9">
-                  <div className="crt-scan pointer-events-none absolute inset-0 z-20 opacity-40" />
+                <div className="crt-screen relative flex flex-col overflow-hidden rounded-[28px] border-[7px] border-[#18120d] shadow-[inset_0_0_24px_rgba(0,0,0,0.9)] md:col-span-9">
+                  <div className="crt-scan pointer-events-none absolute inset-0 z-20 opacity-45" />
                   <div className="crt-vignette pointer-events-none absolute inset-0 z-20" />
                   <div className="crt-glare pointer-events-none absolute inset-0 z-20" />
 
@@ -249,7 +275,7 @@ export function BaoCapCloseups({
                     <div>
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex items-center gap-3.5">
-                          <div className="flex h-13 w-13 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-2xl">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/30 bg-white/10 text-2xl">
                             {selectedProduct.icon}
                           </div>
                           <div>
@@ -272,8 +298,13 @@ export function BaoCapCloseups({
                         </button>
                       </div>
 
-                      <p className="mt-2 font-serif-vn text-sm italic text-[#cfe0d6]">“{selectedProduct.tagline}”</p>
-                      <p className="mt-3 text-sm leading-relaxed text-[#e6f0ea]">{selectedProduct.description}</p>
+                      {/* Procedural Monochrome CRT Broadcast Preview */}
+                      <div className="mt-3">
+                        <ProductCrtPreview product={selectedProduct} />
+                      </div>
+
+                      <p className="mt-3 font-serif-vn text-sm italic text-[#cfe0d6]">“{selectedProduct.tagline}”</p>
+                      <p className="mt-2 text-sm leading-relaxed text-[#e6f0ea]">{selectedProduct.description}</p>
 
                       <div className="mt-4 rounded-lg border border-white/15 bg-black/25 p-3.5">
                         <div className="font-mono-vn text-[10px] tracking-widest text-[#b4c7bc] uppercase">
@@ -451,7 +482,7 @@ export function BaoCapCloseups({
                 </div>
               </div>
 
-              <div style={{ perspective: '1400px' }} className="relative flex-1 overflow-hidden rounded-xl bg-[#dfd0ad]">
+              <div style={{ perspective: '1400px' }} className="relative flex-1 overflow-hidden rounded-xl bg-[#dfd0ad] px-2.5 py-1.5">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={bookSpread}
@@ -459,7 +490,7 @@ export function BaoCapCloseups({
                     animate={{ opacity: 1, rotateY: 0 }}
                     exit={{ opacity: 0, rotateY: pageFlipDir > 0 ? 38 : -38 }}
                     transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-                    className="retro-scroll relative grid max-h-[68vh] min-h-[420px] divide-y divide-[#ccb891] overflow-y-auto text-[#261a11] md:grid-cols-2 md:divide-x md:divide-y-0"
+                    className="retro-scroll relative grid max-h-[68vh] min-h-[420px] divide-y divide-[#ccb891] overflow-y-auto rounded-lg text-[#261a11] md:grid-cols-2 md:divide-x md:divide-y-0"
                   >
                     {/* Sewn Spine Shadow */}
                     <div
@@ -472,19 +503,38 @@ export function BaoCapCloseups({
 
                     {bookSpread === 0 ? (
                       <>
-                        <div className="paper-tex space-y-4 p-6 sm:p-8">
+                        <div className="notebook-grid book-stack-left relative space-y-4 p-6 pl-10 sm:p-8 sm:pl-12">
                           <div className="flex items-center justify-between border-b border-dashed border-[#bfa882] pb-2">
                             <span className="font-poster text-xs tracking-widest text-[#9c281e] uppercase">
-                              SỔ TAY CÁ NHÂN · {PROFILE.location}
+                              SỔ TAY Ô LY · {PROFILE.location}
                             </span>
                             <span className="font-hand text-sm text-[#7a5b3e]">Trang 01</span>
                           </div>
 
-                          <div>
-                            <h2 className="ink font-serif-vn text-3xl font-bold text-[#23150d] sm:text-4xl">
-                              {PROFILE.displayName}
-                            </h2>
-                            <p className="mt-1 font-hand text-lg text-[#7d3e20]">{PROFILE.role}</p>
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <h2 className="ink font-serif-vn text-3xl font-bold text-[#23150d] sm:text-4xl">
+                                {PROFILE.displayName}
+                              </h2>
+                              <p className="mt-1 font-hand text-lg text-[#7d3e20]">{PROFILE.role}</p>
+                            </div>
+
+                            {/* Vintage Taped Sepia Portrait Frame */}
+                            <div className="relative shrink-0 rotate-2 rounded-xs border-2 border-[#f8f1dc] bg-[#e9d7b3] p-1 shadow-md">
+                              <span className="pointer-events-none absolute -top-2 left-1/2 h-3.5 w-10 -translate-x-1/2 -rotate-3 bg-[#e8d5a8]/85 shadow-xs" />
+                              <svg viewBox="0 0 64 76" className="h-18 w-15 rounded-[1px] bg-[#c9ae82]" aria-hidden="true">
+                                <rect width="64" height="76" fill="#bda073" />
+                                <circle cx="32" cy="27" r="12" fill="#4f3923" />
+                                <path d="M12,68 C14,48 22,42 32,42 C42,42 50,48 52,68 Z" fill="#3b2817" />
+                                {/* Glasses & warm retro highlight */}
+                                <rect x="22" y="24" width="8" height="5" rx="1.5" fill="none" stroke="#f5e6c4" strokeWidth="1.2" />
+                                <rect x="34" y="24" width="8" height="5" rx="1.5" fill="none" stroke="#f5e6c4" strokeWidth="1.2" />
+                                <line x1="30" y1="26.5" x2="34" y2="26.5" stroke="#f5e6c4" strokeWidth="1.2" />
+                                <text x="32" y="73" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="6.5" fill="#f7e9cb" letterSpacing="1">
+                                  P.204
+                                </text>
+                              </svg>
+                            </div>
                           </div>
 
                           <div className="space-y-3 text-sm leading-7 text-[#342318]">
@@ -494,7 +544,7 @@ export function BaoCapCloseups({
                           </div>
                         </div>
 
-                        <div className="paper-tex flex flex-col justify-between p-6 sm:p-8">
+                        <div className="notebook-grid book-stack-right flex flex-col justify-between p-6 pl-10 sm:p-8 sm:pl-12">
                           <div className="space-y-5">
                             <div className="flex items-center justify-between border-b border-dashed border-[#bfa882] pb-2">
                               <span className="font-poster text-xs tracking-widest text-[#7a4224] uppercase">
@@ -507,11 +557,7 @@ export function BaoCapCloseups({
                               “{PROFILE.philosophy}”
                             </blockquote>
 
-                            <div className="relative rounded-lg border border-[#c7b089] bg-[#f8efd9]/80 p-4">
-                              {/* Red Rubber Approval Stamp */}
-                              <div className="pointer-events-none absolute -top-3 right-3 rotate-12 rounded-full border-2 border-[#b8231c]/75 px-2.5 py-1 font-poster text-[10px] tracking-widest text-[#b8231c]/80">
-                                ĐÃ KIỂM DUYỆT
-                              </div>
+                            <div className="relative rounded-lg border border-[#c7b089] bg-[#f8efd9]/85 p-4">
                               <div className="font-poster text-xs tracking-wider text-[#8c4324] uppercase">
                                 Nhật ký hiện tại ({PROFILE.now.updatedAt})
                               </div>
@@ -520,6 +566,29 @@ export function BaoCapCloseups({
                                 <li><strong>Đang xây:</strong> {PROFILE.now.building}</li>
                                 <li><strong>Đang đọc:</strong> {PROFILE.now.reading}</li>
                               </ul>
+
+                              {/* Official Red Circular Stamp + Blue Ink Handwritten Signature */}
+                              <div className="mt-4 flex items-end justify-between border-t border-dashed border-[#cbb58d] pt-3">
+                                <div className="flex h-16 w-16 -rotate-12 flex-col items-center justify-center rounded-full border-2 border-[#b8231c]/80 text-center font-poster text-[7px] leading-tight font-bold tracking-wider text-[#b8231c]/85 shadow-inner">
+                                  <span>XƯỞNG CODE</span>
+                                  <span className="my-0.5 border-y border-[#b8231c]/60 px-1 text-[8px]">THANGNCT</span>
+                                  <span>HÀ NỘI</span>
+                                </div>
+
+                                <div className="text-right">
+                                  <svg viewBox="0 0 130 40" className="ml-auto h-10 w-32" aria-hidden="true">
+                                    <path
+                                      d="M10,28 C18,10 28,8 26,24 C25,30 34,16 40,14 C38,24 46,26 52,18 C56,12 58,28 66,22 C74,16 80,26 90,20 C98,15 108,24 120,18 M20,12 C34,10 52,9 68,10"
+                                      fill="none"
+                                      stroke="#1a3d8f"
+                                      strokeWidth="2.1"
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                    />
+                                  </svg>
+                                  <div className="font-hand text-xs text-[#1a3d8f]/85">Ký tên: {PROFILE.fullName}</div>
+                                </div>
+                              </div>
                             </div>
                           </div>
 
@@ -535,7 +604,7 @@ export function BaoCapCloseups({
                       </>
                     ) : (
                       <>
-                        <div className="paper-tex space-y-4 p-6 sm:p-8">
+                        <div className="notebook-grid book-stack-left space-y-4 p-6 pl-10 sm:p-8 sm:pl-12">
                           <div className="flex items-center justify-between border-b border-dashed border-[#bfa882] pb-2">
                             <h3 className="font-poster text-base tracking-wider text-[#26170f] uppercase">
                               Tay nghề & Công cụ
@@ -564,7 +633,7 @@ export function BaoCapCloseups({
                           </div>
                         </div>
 
-                        <div className="paper-tex flex flex-col justify-between p-6 sm:p-8">
+                        <div className="notebook-grid book-stack-right flex flex-col justify-between p-6 pl-10 sm:p-8 sm:pl-12">
                           <div>
                             <div className="flex items-center justify-between border-b border-dashed border-[#bfa882] pb-2">
                               <h3 className="font-poster text-base tracking-wider text-[#26170f] uppercase">
@@ -633,11 +702,25 @@ export function BaoCapCloseups({
                 </div>
               </div>
 
-              {/* Backlit Amber Glass Tuning Scale + Green Magic Eye */}
+              {/* Backlit Amber Glass Tuning Scale + Green Magic Eye Audio Wave */}
               <div className="mt-4 rounded-xl border-2 border-[#2a180b] bg-[#16100a] p-3.5 shadow-inner">
                 <div className="flex items-center justify-between font-mono-vn text-[11px] text-amber-300/85">
                   <span>{activeChannel.name.toUpperCase()}</span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2.5">
+                    {/* Audio Wave / Level Meter beside Magic Eye */}
+                    <div className="flex h-4 items-end gap-0.5 rounded bg-black/50 px-1.5 py-0.5" aria-hidden="true">
+                      {[0, 1, 2, 3, 4, 5].map((bar) => (
+                        <span
+                          key={bar}
+                          style={{ animationDelay: `${-bar * 0.14}s` }}
+                          className={`w-1 rounded-t-xs transition-all ${
+                            radioPlaying
+                              ? 'eq-bar h-3 bg-emerald-400 shadow-[0_0_6px_#4ade80]'
+                              : 'h-0.5 bg-emerald-950'
+                          }`}
+                        />
+                      ))}
+                    </div>
                     <span>MẮT THẦN</span>
                     <span
                       className={`h-3.5 w-3.5 rounded-full border border-emerald-200/40 ${
@@ -672,46 +755,96 @@ export function BaoCapCloseups({
                 </div>
               </div>
 
-              {/* 5 Tactile Ivory Piano Push Keys */}
-              <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-xl bg-[#24140a] p-3 sm:grid-cols-5">
+              {/* Dual Tactile Rotary Knobs + 5 Ivory Piano Push Keys */}
+              <div className="mt-4 flex flex-col gap-3 rounded-xl bg-[#24140a] p-3 sm:flex-row sm:items-center">
+                {/* Left Knob: Volume / Power */}
                 <button
                   type="button"
-                  data-pressed={radioPlaying}
+                  title="Núm âm lượng · Bấm bật/tắt đài"
                   onClick={() => {
-                    soundEngine.playTapeClunk()
+                    soundEngine.playKnob()
+                    setVolumeKnobDeg((d) => d + 48)
                     onToggleRadio()
                   }}
-                  className="ivory-key rounded-lg py-3 font-poster text-xs font-bold tracking-wider uppercase"
+                  className="mx-auto flex shrink-0 flex-col items-center gap-1"
                 >
-                  {radioPlaying ? '■ TẮT ĐÀI' : '▶ BẬT ĐÀI'}
+                  <div className="relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#c8a567] bg-gradient-to-br from-[#fff5dc] via-[#d9c79e] to-[#8c7853] shadow-lg">
+                    <motion.div
+                      animate={{ rotate: volumeKnobDeg }}
+                      transition={{ type: 'spring', stiffness: 240, damping: 18 }}
+                      className="flex h-9 w-9 items-start justify-center rounded-full border border-[#6e5838] bg-gradient-to-br from-[#d9a841] to-[#7a5216] pt-1"
+                    >
+                      <span className="h-2.5 w-1 rounded-full bg-[#24140a]" />
+                    </motion.div>
+                  </div>
+                  <span className="font-mono-vn text-[9px] tracking-wider text-amber-200/75 uppercase">Âm lượng</span>
                 </button>
 
-                {RADIO_CHANNELS.map((ch, idx) => (
+                <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-5">
                   <button
-                    key={ch.id}
                     type="button"
-                    data-pressed={activeChannel.id === ch.id && radioPlaying}
+                    data-pressed={radioPlaying}
                     onClick={() => {
                       soundEngine.playTapeClunk()
-                      onSelectChannel(ch)
+                      onToggleRadio()
                     }}
-                    className="ivory-key rounded-lg px-2 py-3 font-mono-vn text-[11px] font-bold"
+                    className="ivory-key rounded-lg py-3 font-poster text-xs font-bold tracking-wider uppercase"
                   >
-                    BĂNG {idx + 1} · {ch.freq.replace(' MHz', '')}
+                    {radioPlaying ? '■ TẮT' : '▶ BẬT'}
                   </button>
-                ))}
 
+                  {RADIO_CHANNELS.map((ch, idx) => (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      data-pressed={activeChannel.id === ch.id && radioPlaying}
+                      onClick={() => {
+                        soundEngine.playTapeClunk()
+                        setTunerKnobDeg((d) => d + 55)
+                        onSelectChannel(ch)
+                      }}
+                      className="ivory-key rounded-lg px-1.5 py-3 font-mono-vn text-[10px] font-bold"
+                    >
+                      BĂNG {idx + 1} · {ch.freq.replace(' MHz', '')}
+                    </button>
+                  ))}
+
+                  <button
+                    type="button"
+                    data-pressed={rainAudio}
+                    onClick={() => {
+                      soundEngine.playTapeClunk()
+                      onToggleRainAudio()
+                    }}
+                    className="ivory-key col-span-2 flex items-center justify-center gap-1 rounded-lg py-3 font-poster text-xs font-bold tracking-wider sm:col-span-1"
+                  >
+                    <CloudRain className="h-3.5 w-3.5" />
+                    <span>{rainAudio ? 'MƯA' : 'TẮT'}</span>
+                  </button>
+                </div>
+
+                {/* Right Knob: Frequency Tuning */}
                 <button
                   type="button"
-                  data-pressed={rainAudio}
+                  title="Núm dò sóng · Bấm chuyển băng tần"
                   onClick={() => {
-                    soundEngine.playTapeClunk()
-                    onToggleRainAudio()
+                    soundEngine.playKnob()
+                    setTunerKnobDeg((d) => d + 60)
+                    const currIdx = RADIO_CHANNELS.findIndex((c) => c.id === activeChannel.id)
+                    onSelectChannel(RADIO_CHANNELS[(currIdx + 1) % RADIO_CHANNELS.length])
                   }}
-                  className="ivory-key col-span-2 flex items-center justify-center gap-1.5 rounded-lg py-3 font-poster text-xs font-bold tracking-wider sm:col-span-1"
+                  className="mx-auto flex shrink-0 flex-col items-center gap-1"
                 >
-                  <CloudRain className="h-3.5 w-3.5" />
-                  <span>{rainAudio ? 'MƯA: BẬT' : 'MƯA: TẮT'}</span>
+                  <div className="relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#c8a567] bg-gradient-to-br from-[#fff5dc] via-[#d9c79e] to-[#8c7853] shadow-lg">
+                    <motion.div
+                      animate={{ rotate: tunerKnobDeg }}
+                      transition={{ type: 'spring', stiffness: 240, damping: 18 }}
+                      className="flex h-9 w-9 items-start justify-center rounded-full border border-[#6e5838] bg-gradient-to-br from-[#d9a841] to-[#7a5216] pt-1"
+                    >
+                      <span className="h-2.5 w-1 rounded-full bg-[#24140a]" />
+                    </motion.div>
+                  </div>
+                  <span className="font-mono-vn text-[9px] tracking-wider text-amber-200/75 uppercase">Dò sóng</span>
                 </button>
               </div>
 
@@ -822,9 +955,9 @@ export function BaoCapCloseups({
               exit={{ opacity: 0, scale: 0.88, y: 18 }}
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="wood-walnut w-full max-w-xl rounded-2xl p-3.5"
+              className="wood-walnut flex max-h-[84vh] w-full max-w-xl flex-col rounded-2xl p-3.5"
             >
-              <div className="chalkboard rounded-xl border-2 border-[#1e2d25] p-5">
+              <div className="chalkboard retro-scroll overflow-y-auto rounded-xl border-2 border-[#1e2d25] p-5">
                 <div className="flex items-center justify-between border-b border-white/20 pb-3">
                   <div>
                     <div className="enamel-plate inline-block rounded px-2.5 py-0.5 font-poster text-[11px] tracking-widest text-white">
@@ -836,7 +969,8 @@ export function BaoCapCloseups({
                   </span>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-2">
+                {/* Only Hà Nội & TP. Hồ Chí Minh */}
+                <div className="mt-3.5 flex flex-wrap gap-2">
                   {VIETNAM_CITIES.map((city) => (
                     <button
                       key={city.id}
@@ -845,7 +979,7 @@ export function BaoCapCloseups({
                         soundEngine.playClick()
                         onSelectCity(city)
                       }}
-                      className={`rounded-full border px-3.5 py-1 font-hand text-base transition ${
+                      className={`rounded-full border px-4 py-1 font-hand text-base transition ${
                         selectedCity.id === city.id
                           ? 'border-[#ffe396] bg-[#ffe396]/20 text-[#fff4cf]'
                           : 'border-white/25 text-white/75 hover:border-white/55 hover:text-white'
@@ -856,12 +990,18 @@ export function BaoCapCloseups({
                   ))}
                 </div>
 
-                <div className="mt-4 flex items-center justify-between rounded-xl border border-dashed border-white/25 bg-black/15 p-4">
+                {/* Current Temp + Today's High / Low */}
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-white/25 bg-black/15 p-4">
                   <div>
                     <div className="chalk font-hand text-lg">{weather.city} hôm nay</div>
                     <div className="mt-1 flex items-baseline gap-3">
                       <span className="chalk font-poster text-5xl font-bold">{weather.temperature}°C</span>
                       <span className="font-hand text-xl text-[#ffe396]">{weather.description}</span>
+                    </div>
+                    <div className="mt-1.5 flex items-center gap-3 font-mono-vn text-xs text-[#e6e1d0]/90">
+                      <span className="text-amber-300">↑ Cao nhất: {weather.tempMax}°C</span>
+                      <span>·</span>
+                      <span className="text-sky-300">↓ Thấp nhất: {weather.tempMin}°C</span>
                     </div>
                   </div>
                   <div className="space-y-1 text-right font-hand text-base text-[#e6e1d0]">
@@ -876,6 +1016,7 @@ export function BaoCapCloseups({
                   </div>
                 </div>
 
+                {/* Hourly Forecast */}
                 <div className="mt-3 grid grid-cols-4 gap-2">
                   {weather.hourly.map((h) => (
                     <div key={h.time} className="rounded-lg border border-white/15 bg-black/15 p-2 text-center">
@@ -885,14 +1026,50 @@ export function BaoCapCloseups({
                   ))}
                 </div>
 
-                <div className="mt-4 border-t border-white/20 pt-3.5">
+                {/* 5-Day Multi-Day Forecast */}
+                {weather.daily.length > 0 && (
+                  <div className="mt-3.5 rounded-xl border border-white/15 bg-black/15 p-3">
+                    <div className="mb-2 font-hand text-sm text-[#ffe396]">Dự báo vài ngày tới:</div>
+                    <div className="divide-y divide-white/10">
+                      {weather.daily.map((day) => {
+                        const renderIcon = (kind: WeatherIconKind) => {
+                          if (kind === 'sun') return <Sun className="h-4 w-4 text-amber-300" />
+                          if (kind === 'partly-cloudy') return <CloudSun className="h-4 w-4 text-amber-200" />
+                          if (kind === 'rain') return <CloudRain className="h-4 w-4 text-sky-300" />
+                          if (kind === 'storm') return <CloudLightning className="h-4 w-4 text-purple-300" />
+                          return <Cloud className="h-4 w-4 text-slate-300" />
+                        }
+                        return (
+                          <div key={day.date} className="flex items-center justify-between gap-2 py-1.5 text-xs">
+                            <span className="w-22 shrink-0 font-mono-vn font-bold text-[#f4efe0]">
+                              {day.dayLabel}
+                            </span>
+                            <div className="flex min-w-0 flex-1 items-center gap-1.5 text-[#e6e1d0]/85">
+                              {renderIcon(day.icon)}
+                              <span className="truncate font-hand text-sm">{day.description}</span>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-2 font-mono-vn text-xs">
+                              <span className="text-sky-300">{day.tempMin}°</span>
+                              <span className="text-white/35">/</span>
+                              <span className="font-bold text-amber-300">{day.tempMax}°</span>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Time of Day / Weather Scene Switcher */}
+                <div className="mt-3.5 border-t border-white/20 pt-3">
                   <div className="mb-2 font-hand text-base text-[#ffe396]">
                     Đổi buổi & thời tiết ngoài khung cửa chớp:
                   </div>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                     {[
-                      { id: 'auto' as const, label: 'Theo giờ thật', icon: Sparkles },
-                      { id: 'sunset' as const, label: 'Chiều nắng', icon: Sun },
+                      { id: 'auto' as const, label: 'Giờ thật', icon: Sparkles },
+                      { id: 'day' as const, label: 'Ban ngày', icon: Sun },
+                      { id: 'sunset' as const, label: 'Hoàng hôn', icon: Sunset },
                       { id: 'rain' as const, label: 'Mưa phùn', icon: CloudRain },
                       { id: 'night' as const, label: 'Đêm khuya', icon: Moon },
                     ].map((m) => {
@@ -906,7 +1083,7 @@ export function BaoCapCloseups({
                             soundEngine.playClick()
                             onSelectMoodOverride(m.id)
                           }}
-                          className={`flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition ${
+                          className={`flex items-center justify-center gap-1 rounded-lg border px-2 py-2 text-xs font-bold transition ${
                             active
                               ? 'border-[#ffe396] bg-[#ffe396]/25 text-[#fff4cf]'
                               : 'border-white/20 bg-black/15 text-white/80 hover:bg-white/10'
@@ -955,34 +1132,52 @@ export function BaoCapCloseups({
                       NỐI MÁY
                     </text>
 
-                    {/* Rotating Finger Wheel */}
+                    {/* Rotating 10-Hole Post-Office Finger Wheel (1–9, 0) */}
                     <motion.g
                       animate={{ rotate: dialAngle }}
                       transition={{ type: 'spring', stiffness: 180, damping: 18 }}
                       style={{ transformOrigin: '110px 110px' }}
                     >
-                      {SOCIAL_LINKS.map((s, idx) => {
-                        const deg = -65 + idx * 42
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((digit, idx) => {
+                        const deg = -55 - idx * 27.5
                         const rad = (deg * Math.PI) / 180
-                        const hx = 110 + Math.cos(rad) * 68
-                        const hy = 110 + Math.sin(rad) * 68
+                        const hx = 110 + Math.cos(rad) * 70
+                        const hy = 110 + Math.sin(rad) * 70
+                        const social = idx < SOCIAL_LINKS.length ? SOCIAL_LINKS[idx] : null
+                        const extraNotes: Record<number, string> = {
+                          7: '117 · Báo giờ chuẩn Bưu điện Hà Nội',
+                          8: 'Bưu điện Bờ Hồ · Phòng 204 đang trực máy',
+                          9: 'Khí tượng Thủy văn · Chúc một ngày nắng ấm',
+                          0: '1080 · Tổng đài giải đáp — chọn số 1–6 để nối máy!',
+                        }
                         return (
                           <g
-                            key={s.id}
+                            key={digit}
                             className="cursor-pointer"
-                            onClick={() => handleDialSocial(s, idx + 1)}
+                            onClick={() =>
+                              social
+                                ? handleDialSocial(social, digit)
+                                : handleDialExtraDigit(digit, extraNotes[digit])
+                            }
                           >
-                            <circle cx={hx} cy={hy} r="17" fill="#181614" stroke="#faf3e3" strokeWidth="2.2" />
+                            <circle
+                              cx={hx}
+                              cy={hy}
+                              r="13.5"
+                              fill={social ? '#181614' : '#2a2521'}
+                              stroke={social ? '#faf3e3' : '#c9beaa'}
+                              strokeWidth="2"
+                            />
                             <text
                               x={hx}
-                              y={hy + 5}
+                              y={hy + 4.5}
                               textAnchor="middle"
                               fontFamily="Oswald, sans-serif"
-                              fontSize="15"
+                              fontSize="13.5"
                               fontWeight="700"
-                              fill="#f7e6bf"
+                              fill={social ? '#f7e6bf' : '#d2c7b2'}
                             >
-                              {idx + 1}
+                              {digit}
                             </text>
                           </g>
                         )
@@ -1013,8 +1208,10 @@ export function BaoCapCloseups({
                         </a>
                       )}
                     </div>
+                  ) : dialNote ? (
+                    <span className="font-mono-vn text-[11px] text-amber-200">{dialNote}</span>
                   ) : (
-                    <span>Bấm vào các lỗ số 1–6 trên đĩa quay để nối máy!</span>
+                    <span>Quay đĩa 10 số chuẩn bưu điện (1–6 nối máy MXH & Email)!</span>
                   )}
                 </div>
               </div>
@@ -1104,16 +1301,34 @@ export function BaoCapCloseups({
               </div>
 
               <div className="retro-scroll space-y-4 overflow-y-auto p-5">
-                {/* Pour Tea Box */}
-                <div className="relative flex items-center justify-between rounded-xl border border-amber-400/30 bg-[#140b08] p-4">
-                  <div>
-                    <div className="font-mono-vn text-[10px] text-amber-300/80 uppercase">
-                      {isFirebaseLive ? '● Đồng bộ realtime Firebase' : '● Lưu cục bộ (sẵn sàng gắn Firebase)'}
+                {/* Pour Tea Box with Steaming Bát Tràng Teacup Illustration */}
+                <div className="relative flex items-center justify-between gap-3 rounded-xl border border-amber-400/30 bg-[#140b08] p-4">
+                  <div className="flex items-center gap-3.5">
+                    <svg viewBox="0 0 74 74" className="h-16 w-16 shrink-0" aria-hidden="true">
+                      {/* Animated Steam Wisps */}
+                      <path d="M28,28 Q24,18 30,10" fill="none" stroke="#ffefc4" strokeWidth="2" strokeLinecap="round" className="steam" />
+                      <path d="M38,26 Q43,16 37,7" fill="none" stroke="#ffefc4" strokeWidth="2.2" strokeLinecap="round" className="steam steam-d" />
+                      <path d="M48,29 Q52,20 46,12" fill="none" stroke="#ffefc4" strokeWidth="1.8" strokeLinecap="round" className="steam steam-dd" />
+                      {/* Saucer */}
+                      <ellipse cx="37" cy="60" rx="28" ry="6" fill="#d9d3c5" stroke="#8f8674" strokeWidth="1.2" />
+                      {/* Porcelain Bát Tràng Cup */}
+                      <path d="M17,36 Q18,58 37,58 Q56,58 57,36 Z" fill="#f7f3ea" stroke="#9e9584" strokeWidth="1.4" />
+                      {/* Cobalt Blue Floral Motif */}
+                      <path d="M21,45 Q37,51 53,45" fill="none" stroke="#2c599d" strokeWidth="1.8" opacity="0.8" />
+                      <circle cx="37" cy="44" r="3.2" fill="#2c599d" opacity="0.7" />
+                      {/* Rim & Golden Green Tea */}
+                      <ellipse cx="37" cy="36" rx="20" ry="5.5" fill="#fffdf7" stroke="#2c599d" strokeWidth="1" />
+                      <ellipse cx="37" cy="36.5" rx="16" ry="3.8" fill="#a87c2a" opacity="0.88" />
+                    </svg>
+                    <div>
+                      <div className="font-mono-vn text-[10px] text-amber-300/80 uppercase">
+                        {isFirebaseLive ? '● Đồng bộ realtime Firebase' : '● Lưu cục bộ (sẵn sàng gắn Firebase)'}
+                      </div>
+                      <div className="mt-1 font-poster text-2xl font-bold text-amber-100">
+                        {coffeeCount} CHÉN TRÀ NÓNG
+                      </div>
+                      <div className="text-xs text-amber-200/70">Mời bạn chén trà mạn rồi ghi vài dòng lưu bút!</div>
                     </div>
-                    <div className="mt-1 font-poster text-2xl font-bold text-amber-100">
-                      {coffeeCount} CHÉN TRÀ NÓNG
-                    </div>
-                    <div className="text-xs text-amber-200/70">Mời bạn chén trà mạn rồi ghi vài dòng lưu bút!</div>
                   </div>
 
                   <div className="relative">

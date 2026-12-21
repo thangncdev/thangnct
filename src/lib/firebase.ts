@@ -52,14 +52,14 @@ const STORAGE_KEYS = {
 const DEFAULT_GUESTBOOK: GuestbookEntry[] = [
   {
     id: 'seed-1',
-    name: 'Minh Khôi',
-    message: 'Góc bàn làm việc đậm chất Việt Nam quá, bấm xé lịch bloc mê luôn!',
+    name: 'Minh Khôi · Phòng 302',
+    message: 'Ghé phòng 204 uống chén trà mạn, xé tờ lịch bloc đỏ mà nhớ khu tập thể cũ quá!',
     createdAt: Date.now() - 1000 * 60 * 60 * 5,
   },
   {
     id: 'seed-2',
     name: 'Lan Anh',
-    message: 'Thích cả 2 bản Anime 90s lẫn Pixel HD-2D, bật tiếng mưa lên chill cực.',
+    message: 'Bật đài Rigonda nghe tiếng mưa chiều rồi vặn tivi Neptun xem sản phẩm mê tít luôn.',
     createdAt: Date.now() - 1000 * 60 * 60 * 19,
   },
 ]

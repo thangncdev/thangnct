@@ -44,6 +44,43 @@ function Shutter({ x, hingeRight }: { x: number; hingeRight: boolean }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Small Wooden Wall Bookshelf (Kệ sách gỗ nhỏ góc trái)              */
+/* ------------------------------------------------------------------ */
+function WallBookshelf() {
+  return (
+    <g filter="url(#f-shadow-sm)">
+      {/* Side brackets */}
+      <rect x="34" y="274" width="6" height="174" rx="1.5" fill="#4f2a14" stroke="#261207" strokeWidth="1" />
+      <rect x="112" y="274" width="6" height="174" rx="1.5" fill="#4f2a14" stroke="#261207" strokeWidth="1" />
+      {/* Upper shelf plank */}
+      <rect x="30" y="346" width="92" height="9" rx="1.5" fill="url(#g-walnut)" stroke="#261207" strokeWidth="1.2" />
+      {/* Lower shelf plank */}
+      <rect x="30" y="438" width="92" height="10" rx="1.5" fill="url(#g-walnut)" stroke="#261207" strokeWidth="1.2" />
+
+      {/* Top row: upright vintage Vietnamese paperbacks */}
+      <rect x="42" y="290" width="11" height="56" rx="1" fill="#8f2920" stroke="#42110c" strokeWidth="0.9" />
+      <line x1="47.5" y1="296" x2="47.5" y2="338" stroke="#f0cf84" strokeWidth="1" opacity="0.7" />
+      <rect x="54" y="298" width="10" height="48" rx="1" fill="#2c5947" stroke="#142e24" strokeWidth="0.9" />
+      <rect x="65" y="286" width="12" height="60" rx="1" fill="#d9c69a" stroke="#7d6946" strokeWidth="0.9" />
+      <rect x="67" y="294" width="8" height="4" fill="#a8241b" />
+      <rect x="78" y="302" width="10" height="44" rx="1" fill="#284673" stroke="#13233d" strokeWidth="0.9" />
+      {/* Leaning book */}
+      <g transform="rotate(-14 96 322)">
+        <rect x="92" y="296" width="10" height="50" rx="1" fill="#b86b2b" stroke="#522c0d" strokeWidth="0.9" />
+      </g>
+
+      {/* Bottom row: horizontal stack of old notebooks + tiny brass tin */}
+      <rect x="42" y="424" width="44" height="14" rx="1.5" fill="#5e341c" stroke="#29150a" strokeWidth="0.9" />
+      <rect x="45" y="411" width="40" height="13" rx="1.5" fill="#dfd0a8" stroke="#806b48" strokeWidth="0.9" />
+      <rect x="48" y="400" width="35" height="11" rx="1.5" fill="#9e2a22" stroke="#4f120e" strokeWidth="0.9" />
+      {/* Small vintage tea tin / pen holder */}
+      <rect x="92" y="410" width="18" height="28" rx="2" fill="#2d6e4c" stroke="#143624" strokeWidth="1" />
+      <rect x="92" y="416" width="18" height="5" fill="#e6be5c" opacity="0.85" />
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------------ */
 /* Pendulum wall clock — real time                                    */
 /* ------------------------------------------------------------------ */
 function WallClock() {
@@ -55,10 +92,10 @@ function WallClock() {
   const mDeg = (m + s / 60) * 6
   const sDeg = s * 6
   const cx = 900
-  const cy = 112
+  const cy = 128
 
   return (
-    <g>
+    <g transform="translate(0 16)">
       <g filter="url(#f-shadow)">
         <path d="M893,46 Q900,26 907,46 Z" fill="url(#g-gold)" />
         <path
@@ -72,9 +109,9 @@ function WallClock() {
         <path d="M884,350 L916,350 L900,366 Z" fill="#3e2210" />
       </g>
       {/* face */}
-      <circle cx={cx} cy={cy} r="38" fill="url(#g-gold)" />
-      <circle cx={cx} cy={cy} r="34" fill="#f4ebd3" />
-      <circle cx={cx} cy={cy} r="34" fill="url(#g-paper-age)" />
+      <circle cx={cx} cy={cy - 16} r="38" fill="url(#g-gold)" />
+      <circle cx={cx} cy={cy - 16} r="34" fill="#f4ebd3" />
+      <circle cx={cx} cy={cy - 16} r="34" fill="url(#g-paper-age)" />
       {Array.from({ length: 60 }).map((_, i) => {
         const a = (i * 6 * Math.PI) / 180
         const r1 = i % 5 === 0 ? 27 : 30
@@ -82,9 +119,9 @@ function WallClock() {
           <line
             key={i}
             x1={cx + Math.sin(a) * r1}
-            y1={cy - Math.cos(a) * r1}
+            y1={cy - 16 - Math.cos(a) * r1}
             x2={cx + Math.sin(a) * 32}
-            y2={cy - Math.cos(a) * 32}
+            y2={cy - 16 - Math.cos(a) * 32}
             stroke="#2a1d12"
             strokeWidth={i % 5 === 0 ? 1.6 : 0.6}
           />
@@ -96,14 +133,14 @@ function WallClock() {
         ['VI', 0, 25],
         ['IX', -19, 3.5],
       ].map(([t, dx, dy]) => (
-        <text key={t as string} x={cx + (dx as number)} y={cy + (dy as number)} fontSize="8" textAnchor="middle" fill="#2a1d12" fontFamily="Newsreader, serif" fontWeight="600">
+        <text key={t as string} x={cx + (dx as number)} y={cy - 16 + (dy as number)} fontSize="8" textAnchor="middle" fill="#2a1d12" fontFamily="Newsreader, serif" fontWeight="600">
           {t}
         </text>
       ))}
-      <line x1={cx} y1={cy} x2={cx} y2={cy - 17} stroke="#1b120a" strokeWidth="3" strokeLinecap="round" transform={`rotate(${hDeg} ${cx} ${cy})`} />
-      <line x1={cx} y1={cy + 4} x2={cx} y2={cy - 26} stroke="#1b120a" strokeWidth="2" strokeLinecap="round" transform={`rotate(${mDeg} ${cx} ${cy})`} />
-      <line x1={cx} y1={cy + 6} x2={cx} y2={cy - 28} stroke="#b3261e" strokeWidth="0.9" transform={`rotate(${sDeg} ${cx} ${cy})`} />
-      <circle cx={cx} cy={cy} r="2.6" fill="url(#g-gold)" />
+      <line x1={cx} y1={cy - 16} x2={cx} y2={cy - 33} stroke="#1b120a" strokeWidth="3" strokeLinecap="round" transform={`rotate(${hDeg} ${cx} ${cy - 16})`} />
+      <line x1={cx} y1={cy - 12} x2={cx} y2={cy - 42} stroke="#1b120a" strokeWidth="2" strokeLinecap="round" transform={`rotate(${mDeg} ${cx} ${cy - 16})`} />
+      <line x1={cx} y1={cy - 10} x2={cx} y2={cy - 44} stroke="#b3261e" strokeWidth="0.9" transform={`rotate(${sDeg} ${cx} ${cy - 16})`} />
+      <circle cx={cx} cy={cy - 16} r="2.6" fill="url(#g-gold)" />
       {/* glass door with swinging pendulum */}
       <rect x="866" y="168" width="68" height="158" rx="6" fill="#140b05" opacity="0.75" />
       <g clipPath="url(#cp-clockdoor)">
@@ -245,20 +282,20 @@ function Poster() {
 
 function Certificate() {
   return (
-    <g>
+    <g transform="translate(-26 14)">
       <g filter="url(#f-shadow-sm)">
-        <rect x="1440" y="112" width="96" height="132" rx="3" fill="#3b2414" />
+        <rect x="1440" y="112" width="94" height="130" rx="3" fill="#3b2414" />
       </g>
-      <rect x="1446" y="118" width="84" height="120" fill="#f3e8cc" />
-      <rect x="1450" y="122" width="76" height="112" fill="none" stroke="url(#g-gold)" strokeWidth="1.5" />
-      <text x="1488" y="146" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="12" fontWeight="700" fill="#c4221c" letterSpacing="1">
+      <rect x="1446" y="118" width="82" height="118" fill="#f3e8cc" />
+      <rect x="1450" y="122" width="74" height="110" fill="none" stroke="url(#g-gold)" strokeWidth="1.5" />
+      <text x="1487" y="146" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="12" fontWeight="700" fill="#c4221c" letterSpacing="1">
         GIẤY KHEN
       </text>
       {[0, 1, 2, 3, 4].map((i) => (
-        <rect key={i} x={1458} y={158 + i * 10} width={60 - (i % 2) * 14} height="2" fill="#6a5a45" opacity="0.6" />
+        <rect key={i} x={1458} y={158 + i * 10} width={58 - (i % 2) * 14} height="2" fill="#6a5a45" opacity="0.6" />
       ))}
-      <circle cx="1508" cy="216" r="10" fill="none" stroke="#c4221c" strokeWidth="1.6" opacity="0.8" />
-      <rect x="1446" y="118" width="84" height="120" fill="url(#g-paper-age)" />
+      <circle cx="1506" cy="214" r="10" fill="none" stroke="#c4221c" strokeWidth="1.6" opacity="0.8" />
+      <rect x="1446" y="118" width="82" height="118" fill="url(#g-paper-age)" />
     </g>
   )
 }
@@ -299,6 +336,11 @@ export const WallLayer = memo(function WallLayer(props: HotspotHandlers) {
         <rect x="-200" y="544" width="2000" height="5" fill="#3d5f52" opacity="0.8" />
         <rect x="-200" y="520" width="2000" height="16" fill="url(#g-under-sill)" opacity="0" />
         <rect x="228" y="522" width="500" height="18" fill="url(#g-under-sill)" />
+        {/* Architectural room corner shadows & vertical corner seams */}
+        <rect x="-120" y="-120" width="210" height="1060" fill="url(#g-corner-left)" />
+        <line x1="26" y1="-80" x2="26" y2="660" stroke="#221409" strokeWidth="1.5" opacity="0.28" />
+        <rect x="1500" y="-120" width="260" height="1060" fill="url(#g-corner-right)" />
+        <line x1="1568" y1="-80" x2="1568" y2="660" stroke="#221409" strokeWidth="1.5" opacity="0.26" />
       </g>
 
       {/* Window reveal (wall thickness) */}
@@ -332,17 +374,38 @@ export const WallLayer = memo(function WallLayer(props: HotspotHandlers) {
       <Shutter x={128} hingeRight />
       <Shutter x={718} hingeRight={false} />
 
-      {/* Window sill + little things on it */}
+      {/* Window sill + detailed glass flower vase & terracotta succulent */}
       <path d="M230,494 H720 L734,506 H216 Z" fill="#8fb5a6" />
       <rect x="216" y="506" width="518" height="15" fill="#5c8777" />
       <rect x="216" y="506" width="518" height="2" fill="#2c4a40" opacity="0.6" />
+      {/* Detailed translucent glass vase with water line & multi-petal flowers */}
       <g>
-        <path d="M300,454 q-4,10 -4,22 v14 q0,6 8,6 h12 q8,0 8,-6 v-14 q0,-12 -4,-22 Z" fill="#c9e6dc" opacity="0.4" stroke="#fff" strokeOpacity="0.5" />
-        <rect x="304" y="446" width="12" height="9" rx="2" fill="#c9e6dc" opacity="0.5" />
-        <path d="M310,446 C308,420 316,404 312,386" stroke="#3d6b3a" strokeWidth="2" fill="none" />
-        <circle cx="312" cy="384" r="7" fill="#d8453b" />
-        <circle cx="312" cy="384" r="2.5" fill="#f7d36b" />
-        <ellipse cx="320" cy="414" rx="7" ry="3" fill="#4f8048" transform="rotate(-30 320 414)" />
+        <ellipse cx="310" cy="496" rx="15" ry="3.5" fill="#1b3028" opacity="0.4" />
+        {/* Stems inside glass */}
+        <path d="M310,490 C309,464 313,446 312,422 C311,408 317,396 313,384" stroke="#356333" strokeWidth="2.2" fill="none" />
+        <path d="M308,488 C303,466 304,442 296,408" stroke="#42733e" strokeWidth="1.7" fill="none" />
+        {/* Glass bottle body */}
+        <path d="M300,454 q-5,10 -5,22 v13 q0,7 9,7 h12 q9,0 9,-7 v-13 q0,-12 -5,-22 Z" fill="#c7e8de" opacity="0.42" stroke="#eefbf6" strokeOpacity="0.62" strokeWidth="1.2" />
+        {/* Water level inside bottle */}
+        <path d="M296,473 h28 v15 q0,6 -8,6 h-12 q-8,0 -8,-6 Z" fill="#8ac4b4" opacity="0.32" />
+        <ellipse cx="310" cy="473" rx="13.5" ry="2.2" fill="#e6fbf5" opacity="0.45" />
+        {/* Glass bottle neck & specular highlight */}
+        <rect x="303" y="445" width="14" height="10" rx="2.5" fill="#d2eee5" opacity="0.52" stroke="#ffffff" strokeOpacity="0.45" strokeWidth="0.9" />
+        <path d="M301,458 q-2,12 -1,28" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" opacity="0.52" fill="none" />
+        {/* Multi-petal red flower & bud */}
+        <g transform="translate(313 383)">
+          {[0, 60, 120, 180, 240, 300].map((deg) => (
+            <ellipse key={deg} cx="0" cy="-6" rx="4.2" ry="6.2" fill="#d94238" transform={`rotate(${deg})`} />
+          ))}
+          <circle r="3.4" fill="#f7d56b" />
+        </g>
+        <g transform="translate(296 406) rotate(-18)">
+          <ellipse cx="0" cy="-3" rx="3.2" ry="5" fill="#e87a68" />
+          <ellipse cx="-2.5" cy="-1" rx="2.6" ry="4" fill="#d44e42" />
+          <ellipse cx="2.5" cy="-1" rx="2.6" ry="4" fill="#d44e42" />
+        </g>
+        <ellipse cx="321" cy="414" rx="8" ry="3.2" fill="#4f8048" transform="rotate(-28 321 414)" />
+        <ellipse cx="301" cy="426" rx="7" ry="2.8" fill="#3f6e3b" transform="rotate(24 301 426)" />
       </g>
       <g>
         <path d="M634,470 h40 l-5,26 h-30 Z" fill="url(#g-terracotta)" />
@@ -352,17 +415,22 @@ export const WallLayer = memo(function WallLayer(props: HotspotHandlers) {
         ))}
       </g>
 
+      <WallBookshelf />
       <Wiring />
 
       <Hotspot {...props} id="clock" label="Đồng hồ quả lắc">
         <WallClock />
       </Hotspot>
 
-      <Hotspot {...props} id="calendar" label="Lịch bloc treo tường" beacon={[1125, 150]}>
-        <WallCalendar />
+      <Hotspot {...props} id="calendar" label="Lịch bloc treo tường" beacon={[1125, 160]}>
+        <g transform="translate(0 12)">
+          <WallCalendar />
+        </g>
       </Hotspot>
 
-      <Poster />
+      <g transform="translate(-14 14)">
+        <Poster />
+      </g>
       <Certificate />
     </svg>
   )

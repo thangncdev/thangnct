@@ -8,6 +8,26 @@ export const QUEST_ITEMS: ModalType[] = ['products', 'about', 'radio', 'calendar
 
 /** Colour palette per time-of-day, exposed as CSS variables to every SVG layer. */
 const PALETTES: Record<SceneMood, Record<string, string>> = {
+  day: {
+    '--sky1': '#3d82cc',
+    '--sky2': '#7cb8e8',
+    '--sky3': '#d4ecfa',
+    '--far': '#aebec9',
+    '--near': '#d7c39a',
+    '--near-shade': '#a3916e',
+    '--win': '#485059',
+    '--lit-op': '0.04',
+    '--tree': '#356132',
+    '--tree2': '#518744',
+    '--tree3': '#7db35d',
+    '--wall1': '#f0d291',
+    '--wall2': '#d4ac66',
+    '--dado': '#73a38f',
+    '--wood1': '#613c22',
+    '--wood2': '#925e36',
+    '--spill-col': '#fff2c9',
+    '--spill-op': '0.88',
+  },
   sunset: {
     '--sky1': '#3b3b74',
     '--sky2': '#c96b5b',

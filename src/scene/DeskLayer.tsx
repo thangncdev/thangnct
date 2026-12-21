@@ -255,14 +255,53 @@ function PhichAndTea() {
         {/* Floral Gold-and-Cream Peony Medallion clipped to body */}
         <g clipPath="url(#cp-phich)">
           <line x1="790" y1="530" x2="846" y2="530" stroke="url(#g-gold)" strokeWidth="2.5" />
+          <line x1="790" y1="535" x2="846" y2="535" stroke="url(#g-gold)" strokeWidth="0.9" opacity="0.7" />
           <line x1="790" y1="684" x2="846" y2="684" stroke="url(#g-gold)" strokeWidth="2.5" />
-          <ellipse cx="818" cy="604" rx="18" ry="26" fill="none" stroke="url(#g-gold)" strokeWidth="1.2" opacity="0.85" />
-          {/* Stylized Hoa Mẫu Đơn (peony) */}
-          <circle cx="818" cy="596" r="9" fill="#f7c873" opacity="0.9" />
-          <circle cx="813" cy="592" r="5" fill="#fce4a6" opacity="0.85" />
-          <circle cx="823" cy="598" r="5" fill="#e87a5d" opacity="0.85" />
-          <path d="M818,606 Q812,620 806,626 M818,606 Q825,618 830,624" stroke="#538f5a" strokeWidth="2" fill="none" />
-          <text x="818" y="674" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="7.5" fill="#fae29c" letterSpacing="1">
+          <line x1="790" y1="679" x2="846" y2="679" stroke="url(#g-gold)" strokeWidth="0.9" opacity="0.7" />
+          <ellipse cx="818" cy="604" rx="20" ry="30" fill="#6e1215" opacity="0.35" />
+          <ellipse cx="818" cy="604" rx="20" ry="30" fill="none" stroke="url(#g-gold)" strokeWidth="1.2" opacity="0.88" />
+          {/* Detailed Peony Leaves & Stems */}
+          <path d="M818,608 Q808,622 800,628 M818,608 Q828,620 835,626 M818,608 L818,630" stroke="#45824c" strokeWidth="1.8" fill="none" />
+          <ellipse cx="805" cy="620" rx="7" ry="3.2" fill="#3a7542" transform="rotate(-34 805 620)" />
+          <ellipse cx="831" cy="619" rx="7" ry="3.2" fill="#4b8a52" transform="rotate(30 831 619)" />
+          <ellipse cx="818" cy="626" rx="5.5" ry="2.6" fill="#33663a" />
+          {/* Layered Hoa Mẫu Đơn (Peony) Petals */}
+          <g transform="translate(818 594)">
+            {/* Outer warm rose/cream petals */}
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+              <ellipse
+                key={deg}
+                cx="0"
+                cy="-9"
+                rx="5.5"
+                ry="7.5"
+                fill={deg % 90 === 0 ? '#f6be78' : '#e87f64'}
+                opacity="0.92"
+                transform={`rotate(${deg})`}
+              />
+            ))}
+            {/* Middle ruffled cream-gold petals */}
+            {[20, 80, 140, 200, 260, 320].map((deg) => (
+              <ellipse
+                key={deg}
+                cx="0"
+                cy="-5.5"
+                rx="4.2"
+                ry="5.5"
+                fill="#fce6a8"
+                opacity="0.9"
+                transform={`rotate(${deg})`}
+              />
+            ))}
+            {/* Golden peony center stamen */}
+            <circle r="4.2" fill="#e09026" />
+            <circle cx="-1.2" cy="-1.2" r="1.4" fill="#fff5cc" />
+            <circle cx="1.6" cy="0.8" r="1.1" fill="#fff5cc" />
+          </g>
+          {/* Small peony bud above right */}
+          <circle cx="831" cy="582" r="4.2" fill="#f3a678" />
+          <circle cx="830" cy="581" r="2.2" fill="#fce4a6" />
+          <text x="818" y="672" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="7.5" fill="#fae29c" letterSpacing="1">
             RẠNG ĐÔNG
           </text>
         </g>
@@ -435,8 +474,11 @@ function RotaryPhone() {
           strokeWidth="2"
         />
       </g>
-      {/* Subtle glossy bakelite shoulder reflection */}
+      {/* Glossy Bakelite Lacquer Reflections */}
       <path d="M1164,696 L1308,696 L1328,754 L1144,754 Z" fill="#ffffff" opacity="0.06" />
+      <path d="M1156,704 L1178,704 L1158,798 L1138,798 Z" fill="#ffffff" opacity="0.09" />
+      <path d="M1302,704 L1314,704 L1338,792 L1328,794 Z" fill="#ffffff" opacity="0.07" />
+      <line x1="1146" y1="808" x2="1326" y2="808" stroke="#ffffff" strokeWidth="1.2" opacity="0.16" />
 
       {/* Brass Cradle Forks */}
       <rect x="1182" y="668" width="12" height="24" rx="3" fill="url(#g-gold)" />
@@ -450,15 +492,17 @@ function RotaryPhone() {
           stroke="#050505"
           strokeWidth="2"
         />
-        {/* Specular highlight curve on handset */}
+        {/* Specular highlight curve on handset bridge + ear/mouth cups */}
         <path
           d="M1146,648 C1190,636 1282,636 1326,648"
           fill="none"
           stroke="#ffffff"
-          strokeWidth="3"
+          strokeWidth="3.2"
           strokeLinecap="round"
-          opacity="0.22"
+          opacity="0.28"
         />
+        <ellipse cx="1142" cy="662" rx="14" ry="5" fill="#ffffff" opacity="0.14" transform="rotate(-14 1142 662)" />
+        <ellipse cx="1330" cy="662" rx="14" ry="5" fill="#ffffff" opacity="0.14" transform="rotate(14 1330 662)" />
       </g>
 
       {/* Rotary Dial Assembly */}
@@ -579,11 +623,69 @@ export const DeskLayer = memo(function DeskLayer({ lampOn, radioPlaying, timeStr
         {/* Desk Front Apron Edge */}
         <rect x="-240" y="886" width="2080" height="28" fill="#321b0d" />
         <line x1="-240" y1="886" x2="1840" y2="886" stroke="#b37b4b" strokeWidth="2" opacity="0.35" />
+
+        {/* GREEN-TINTED DESK GLASS MAT (Tấm kính xanh lót mặt bàn + ảnh cũ, tem bưu chính, ghi chú dưới kính) */}
+        <g pointerEvents="none">
+          {/* Items tucked underneath the desk glass */}
+          {/* 1. Sepia vintage Hanoi street / portrait photo */}
+          <g transform="translate(565 734) rotate(-8)">
+            <rect x="0" y="0" width="82" height="62" rx="1.5" fill="#f3ebd3" stroke="#9e8a67" strokeWidth="1" />
+            <rect x="5" y="5" width="72" height="47" fill="url(#g-sepia)" />
+            {/* Silhouette of Turtle Tower / Old Hanoi rooftop */}
+            <path d="M16,46 H66 V40 H54 V32 H46 V24 H36 V32 H28 V40 H16 Z" fill="#5e4628" opacity="0.65" />
+            <circle cx="56" cy="18" r="6" fill="#f6e3ba" opacity="0.6" />
+          </g>
+
+          {/* 2. Two Vietnamese vintage postage stamps */}
+          <g transform="translate(668 794) rotate(7)">
+            <rect x="0" y="0" width="30" height="36" fill="#efe2bf" stroke="#a6906b" strokeWidth="0.9" strokeDasharray="2 1.5" />
+            <rect x="3" y="3" width="24" height="30" fill="#b8342a" />
+            <circle cx="15" cy="15" r="5" fill="#f6cf70" opacity="0.9" />
+            <text x="15" y="29" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="6" fill="#fff2d2">500đ</text>
+          </g>
+          <g transform="translate(694 812) rotate(-11)">
+            <rect x="0" y="0" width="28" height="34" fill="#efe2bf" stroke="#a6906b" strokeWidth="0.9" strokeDasharray="2 1.5" />
+            <rect x="3" y="3" width="22" height="28" fill="#2c6352" />
+            <path d="M9,22 L14,11 L19,22 Z" fill="#f3d88c" opacity="0.85" />
+          </g>
+
+          {/* 3. Small handwritten paper note tucked near the right side */}
+          <g transform="translate(1078 688) rotate(5)">
+            <rect x="0" y="0" width="72" height="44" rx="1" fill="#f7eed2" stroke="#b39c74" strokeWidth="0.9" />
+            <line x1="8" y1="14" x2="62" y2="14" stroke="#6f8799" strokeWidth="0.8" opacity="0.65" />
+            <line x1="8" y1="24" x2="56" y2="24" stroke="#6f8799" strokeWidth="0.8" opacity="0.65" />
+            <line x1="8" y1="34" x2="48" y2="34" stroke="#6f8799" strokeWidth="0.8" opacity="0.65" />
+            <text x="10" y="12" fontFamily="Patrick Hand, cursive" fontSize="8.5" fill="#3a281c">Nhớ gọi Hà Nội</text>
+            <text x="10" y="22" fontFamily="Patrick Hand, cursive" fontSize="7.5" fill="#5e4331">trước 8h tối...</text>
+          </g>
+
+          {/* Translucent Green-Tinted Beveled Glass Plate */}
+          <polygon
+            points="490,654 1378,654 1424,874 446,874"
+            fill="url(#g-desk-glass)"
+            stroke="#8ed4be"
+            strokeWidth="2.2"
+            strokeOpacity="0.48"
+          />
+          {/* Beveled thickness on front glass edge */}
+          <polygon
+            points="446,874 1424,874 1424,879 446,879"
+            fill="#5ca892"
+            opacity="0.52"
+          />
+          {/* Diagonal glass reflection sheen */}
+          <polygon
+            points="490,654 1378,654 1424,874 446,874"
+            fill="url(#g-glass-sheen)"
+          />
+        </g>
       </g>
 
-      {/* 1. WOODEN TUBE RADIO */}
-      <Hotspot {...hs} id="radio" label="Đài bán dẫn gỗ — Nhạc Lofi & mục Now" beacon={[196, 514]}>
-        <TubeRadio playing={radioPlaying} />
+      {/* 1. WOODEN TUBE RADIO (shifted slightly right for 16:10 safe-zone) */}
+      <Hotspot {...hs} id="radio" label="Đài bán dẫn gỗ — Nhạc Lofi & mục Now" beacon={[228, 514]}>
+        <g transform="translate(32 0)">
+          <TubeRadio playing={radioPlaying} />
+        </g>
       </Hotspot>
 
       {/* 2. BLACK & WHITE TUBE TV (PRODUCTS) */}
@@ -606,9 +708,11 @@ export const DeskLayer = memo(function DeskLayer({ lampOn, radioPlaying, timeStr
         <RotaryPhone />
       </Hotspot>
 
-      {/* 6. GREEN ENAMEL DESK LAMP */}
+      {/* 6. GREEN ENAMEL DESK LAMP (shifted slightly left for 16:10 safe-zone) */}
       <Hotspot {...hs} id="lamp" label={lampOn ? 'Đèn bàn tráng men — Bấm để tắt' : 'Đèn bàn tráng men — Bấm để bật'}>
-        <EnamelLamp lampOn={lampOn} />
+        <g transform="translate(-14 0)">
+          <EnamelLamp lampOn={lampOn} />
+        </g>
       </Hotspot>
     </svg>
   )

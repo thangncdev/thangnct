@@ -57,6 +57,54 @@ export function SceneDefs() {
           <stop offset="0" stopColor="#1a0f06" stopOpacity="0.45" />
           <stop offset="1" stopColor="#1a0f06" stopOpacity="0" />
         </linearGradient>
+        <linearGradient id="g-corner-left" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#120a04" stopOpacity="0.46" />
+          <stop offset="0.45" stopColor="#120a04" stopOpacity="0.16" />
+          <stop offset="1" stopColor="#120a04" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="g-corner-right" x1="1" y1="0" x2="0" y2="0">
+          <stop offset="0" stopColor="#120a04" stopOpacity="0.44" />
+          <stop offset="0.45" stopColor="#120a04" stopOpacity="0.14" />
+          <stop offset="1" stopColor="#120a04" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="g-desk-glass" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#72b5a1" stopOpacity="0.24" />
+          <stop offset="0.35" stopColor="#a8dfd0" stopOpacity="0.1" />
+          <stop offset="0.65" stopColor="#4f8f7d" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#2c5c50" stopOpacity="0.26" />
+        </linearGradient>
+        <linearGradient id="g-glass-sheen" x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="0.46" stopColor="#dff7ef" stopOpacity="0.18" />
+          <stop offset="0.54" stopColor="#ffffff" stopOpacity="0.28" />
+          <stop offset="0.64" stopColor="#dff7ef" stopOpacity="0.06" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="g-godray" x1="0" y1="0" x2="0.4" y2="1">
+          <stop offset="0" stopColor="#ffdfa0" stopOpacity="0.38" />
+          <stop offset="0.55" stopColor="#ffc570" stopOpacity="0.16" />
+          <stop offset="1" stopColor="#ffb252" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="g-rain-mist" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#b9c8d2" stopOpacity="0.06" />
+          <stop offset="0.6" stopColor="#c7d5de" stopOpacity="0.24" />
+          <stop offset="1" stopColor="#d9e4eb" stopOpacity="0.36" />
+        </linearGradient>
+        <radialGradient id="g-radio-spill">
+          <stop offset="0" stopColor="#ffc15e" stopOpacity="0.52" />
+          <stop offset="0.5" stopColor="#ff9f38" stopOpacity="0.2" />
+          <stop offset="1" stopColor="#ff9f38" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="g-tv-lace-glow">
+          <stop offset="0" stopColor="#d9f0ff" stopOpacity="0.45" />
+          <stop offset="0.55" stopColor="#b5d8f0" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#b5d8f0" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id="g-spotlight-cut">
+          <stop offset="0" stopColor="#000000" stopOpacity="0.96" />
+          <stop offset="0.55" stopColor="#000000" stopOpacity="0.68" />
+          <stop offset="1" stopColor="#000000" stopOpacity="0" />
+        </radialGradient>
 
         {/* ---------- WINDOW ---------- */}
         <linearGradient id="g-mint" x1="0" y1="0" x2="1" y2="1">
