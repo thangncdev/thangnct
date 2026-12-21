@@ -247,14 +247,14 @@ function Poster({ lite }: { lite: boolean }) {
         <text x={cx} y="92" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="10" fill="#f7dcb0" letterSpacing="3">
           PHÒNG 204 · THANGNCT
         </text>
-        <text x={cx + 3} y="156" textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight="700" fontSize="58" fill="#5e0f0a">
-          SÁNG TẠO
+        <text x={cx + 3} y="156" textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight="700" fontSize="56" fill="#5e0f0a">
+          LAO ĐỘNG
         </text>
-        <text x={cx} y="153" textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight="700" fontSize="58" fill="#fbeacb">
-          SÁNG TẠO
+        <text x={cx} y="153" textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight="700" fontSize="56" fill="#fbeacb">
+          LAO ĐỘNG
         </text>
         <text x={cx} y="190" textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight="600" fontSize="24" fill="#f6c94f" letterSpacing="4">
-          LÀ NIỀM VUI
+          LÀ VINH QUANG
         </text>
         <rect x="1165" y="392" width="250" height="40" fill="#f1e0bb" />
         <text x={cx} y="417" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="13" fontWeight="600" fill="#a8251c" letterSpacing="1.5">
