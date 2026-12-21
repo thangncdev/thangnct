@@ -383,9 +383,9 @@ export const NEWSPAPER_NOTES: NewspaperItem[] = [
   {
     id: 'n1',
     tag: 'TIN MỚI',
-    headline: 'Phòng 204 mở cửa tự do, thêm quạt con cóc & mèo mướp',
+    headline: 'Góc làm việc tại nhà thêm máy tính CRT, quạt con cóc & mèo mướp',
     date: '21/12/2026',
-    body: 'Khách ghé thăm nay vào thẳng phòng không cần qua cổng chờ, có thể bật quạt Điện Cơ, vuốt ve mèo ngủ bên bậu cửa sổ và bật tắt đèn tuýp trần.',
+    body: 'Khách ghé chơi nay vào thẳng bàn làm việc, có thể mở máy tính đời cũ, bật quạt Điện Cơ, vuốt ve mèo ngủ bên bậu cửa sổ và bật tắt đèn tuýp trần.',
   },
   {
     id: 'n2',

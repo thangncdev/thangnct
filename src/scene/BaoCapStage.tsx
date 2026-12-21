@@ -20,10 +20,10 @@ export interface SceneItemMeta {
 export const SCENE_ITEMS: Record<SceneHotspotId, SceneItemMeta> = {
   products: {
     id: 'products',
-    title: 'Tivi Đen Trắng Neptun · Kho Sản Phẩm',
-    actionLabel: 'Vặn núm kênh xem sản phẩm',
+    title: 'Máy Tính Đời Cũ CRT · Kho Sản Phẩm',
+    actionLabel: 'Mở máy tính xem sản phẩm',
     monologue:
-      'Chiếc tivi đen trắng vỏ gỗ đặt trên khăn ren — xoay núm vặn nghe tiếng rè tĩnh điện là lên sóng từng sản phẩm mình tự tay làm.',
+      'Chiếc máy tính để bàn màn hình CRT vỏ kem đặt trên khăn ren — bấm vào mở ổ đĩa xem từng sản phẩm mình tự tay làm.',
     focus: { x: 34.6, y: 55.5, zoom: 2.35 },
   },
   radio: {
@@ -101,9 +101,9 @@ export const SCENE_ITEMS: Record<SceneHotspotId, SceneItemMeta> = {
   certificate: {
     id: 'certificate',
     title: 'Giấy Khen Thi Đua Treo Tường',
-    actionLabel: 'Phóng to xem bằng khen phòng 204',
+    actionLabel: 'Phóng to xem giấy khen',
     monologue:
-      'Tấm giấy khen đóng khung gỗ treo trang trọng góc tường — ghi nhận mấy cột mốc đáng nhớ và danh hiệu vui trong hành trình làm sản phẩm.',
+      'Tấm giấy khen đóng khung gỗ treo trang trọng góc tường — ghi nhận mấy cột mốc đáng nhớ và danh hiệu vui trên chặng đường làm việc.',
     focus: { x: 91, y: 22, zoom: 2.4 },
   },
   camera: {
@@ -116,10 +116,10 @@ export const SCENE_ITEMS: Record<SceneHotspotId, SceneItemMeta> = {
   },
   newspaper: {
     id: 'newspaper',
-    title: 'Tờ Báo Giấy Gấp · Tin Vắn P.204',
+    title: 'Tờ Báo Giấy Gấp · Tin Vắn Hôm Nay',
     actionLabel: 'Đọc tin vắn & nhật ký cập nhật',
     monologue:
-      'Tờ báo sáng gấp gọn cạnh tấm kính xanh — ghi lại những thay đổi mới nhất và đôi dòng tin vắn của căn phòng 204.',
+      'Tờ báo sáng gấp gọn cạnh tấm kính xanh — ghi lại những thay đổi mới nhất và đôi dòng tin vắn trong góc làm việc ở nhà.',
     focus: { x: 28, y: 86, zoom: 2.45 },
   },
   cat: {

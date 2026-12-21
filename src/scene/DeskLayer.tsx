@@ -123,105 +123,121 @@ function TubeRadio({ playing, lite }: { playing: boolean; lite: boolean }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Black & White Tube TV (Tivi đen trắng Neptune / Viettronics)        */
+/* Vintage 90s Beige CRT Desktop Computer (Máy tính đời cũ CRT)        */
 /* ------------------------------------------------------------------ */
-function TubeTV({ timeString, lite }: { timeString: string; lite: boolean }) {
+function VintagePC({ timeString, lite }: { timeString: string; lite: boolean }) {
   return (
     <g>
-      {/* Lace Doily underneath TV */}
-      <ellipse cx="554" cy="652" rx="190" ry="26" fill="#ebe3cf" stroke="#c8bda5" strokeWidth="1.5" opacity="0.92" />
-      <ellipse cx="554" cy="652" rx="182" ry="22" fill="url(#p-lace)" opacity="0.8" />
+      {/* Lace Doily underneath the desktop PC */}
+      <ellipse cx="554" cy="656" rx="192" ry="26" fill="#ebe3cf" stroke="#c8bda5" strokeWidth="1.5" opacity="0.92" />
+      <ellipse cx="554" cy="656" rx="184" ry="22" fill="url(#p-lace)" opacity="0.8" />
       {/* Contact Shadow */}
-      <ellipse cx="554" cy="648" rx="164" ry="18" fill="#0d0602" opacity="0.5" filter={lite ? undefined : 'url(#f-blur-4)'} />
+      <ellipse cx="554" cy="650" rx="168" ry="18" fill="#0d0602" opacity="0.5" filter={lite ? undefined : 'url(#f-blur-4)'} />
 
-      {/* Rabbit-Ear V-Antennas */}
-      <g>
-        <path d="M524,348 Q554,332 584,348 Z" fill="#2a221c" stroke="#140f0c" strokeWidth="1.5" />
-        <line x1="544" y1="340" x2="452" y2="236" stroke="url(#g-chrome)" strokeWidth="4" strokeLinecap="round" />
-        <line x1="564" y1="340" x2="668" y2="246" stroke="url(#g-chrome)" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="452" cy="236" r="5" fill="url(#g-chrome)" stroke="#333" strokeWidth="1" />
-        <circle cx="668" cy="246" r="5" fill="url(#g-chrome)" stroke="#333" strokeWidth="1" />
+      {/* Horizontal Beige Desktop CPU Case (Thùng máy nằm ngang) */}
+      <g filter={lite ? undefined : 'url(#f-shadow-sm)'}>
+        <rect x="404" y="576" width="300" height="66" rx="6" fill="url(#g-pc-beige)" stroke="#6e624c" strokeWidth="2" />
+        <rect x="406" y="578" width="296" height="4" fill="#fff9e8" opacity="0.55" />
+        {/* Recessed front drive bays */}
+        <rect x="420" y="590" width="96" height="36" rx="2" fill="url(#g-pc-beige-dark)" stroke="#7a6d56" strokeWidth="1.2" />
+        {/* 5.25" / 3.5" Floppy Disk Drive Slot */}
+        <rect x="428" y="598" width="76" height="6" rx="1" fill="#2c2822" />
+        <rect x="486" y="608" width="14" height="5" rx="1" fill="#b8aa8f" stroke="#5c5240" strokeWidth="0.9" />
+        <circle cx="434" cy="611" r="2.2" fill="#e89a2c" />
+        {/* Vent grille */}
+        {Array.from({ length: 8 }).map((_, i) => (
+          <line key={i} x1={532 + i * 7} y1="592" x2={532 + i * 7} y2="626" stroke="#7d7059" strokeWidth="2" />
+        ))}
+        {/* Power button + Turbo LED */}
+        <rect x="652" y="594" width="34" height="28" rx="3" fill="#cfc2a7" stroke="#7a6d56" strokeWidth="1.2" />
+        <rect x="660" y="600" width="18" height="10" rx="1.5" fill="#c9362c" stroke="#611813" strokeWidth="1" />
+        <circle cx="663" cy="617" r="2.4" fill="#4ce870" />
+        <circle cx="673" cy="617" r="2.4" fill="#f0a830" />
       </g>
 
-      {/* Four Short Wooden Legs */}
-      <path d="M416,634 L434,634 L428,652 L412,652 Z" fill="#2e180c" />
-      <path d="M674,634 L692,634 L696,652 L680,652 Z" fill="#2e180c" />
+      {/* Monitor Swivel Pedestal Stand */}
+      <path d="M492,576 L508,554 H600 L616,576 Z" fill="url(#g-pc-beige-dark)" stroke="#6e624c" strokeWidth="1.6" />
 
-      {/* Main Walnut Wooden TV Cabinet */}
+      {/* Main Chunky Beige CRT Monitor Housing */}
       <g filter={lite ? undefined : 'url(#f-shadow)'}>
-        <rect x="394" y="346" width="320" height="292" rx="16" fill="url(#g-walnut)" stroke="#261308" strokeWidth="2.5" />
-        {!lite && <rect x="394" y="346" width="320" height="292" rx="16" fill="#000" filter="url(#f-wood)" opacity="0.55" />}
+        <rect x="412" y="346" width="284" height="218" rx="14" fill="url(#g-pc-beige)" stroke="#6e624c" strokeWidth="2.4" />
+        {/* Top housing highlight & cooling louvers */}
+        <path d="M428,348 H680" stroke="#fffaf0" strokeWidth="2.2" opacity="0.65" />
+        {Array.from({ length: 12 }).map((_, i) => (
+          <line key={i} x1={460 + i * 16} y1="354" x2={468 + i * 16} y2="354" stroke="#8c7f67" strokeWidth="2" strokeLinecap="round" />
+        ))}
       </g>
-      <path d="M410,348 H698" stroke="#be8857" strokeWidth="2" opacity="0.35" />
 
-      {/* Inner Dark Front Bezel */}
-      <rect x="410" y="362" width="288" height="260" rx="10" fill="#231c17" stroke="#120d0a" strokeWidth="2" />
-      <rect x="412" y="364" width="284" height="256" rx="9" fill="none" stroke="url(#g-gold)" strokeWidth="1.4" opacity="0.5" />
+      {/* Recessed Inner Monitor Bezel */}
+      <rect x="428" y="364" width="252" height="170" rx="10" fill="#a89b80" stroke="#6e624c" strokeWidth="1.8" />
 
-      {/* Curved Monochrome CRT Glass Tube */}
+      {/* Curved CRT Glass Tube */}
       <path
-        d="M438,374 Q534,364 630,374 Q643,492 630,610 Q534,620 438,610 Q425,492 438,374 Z"
-        fill="#141816"
-        stroke="#4f4840"
-        strokeWidth="3"
+        d="M442,374 Q554,366 666,374 Q676,448 666,522 Q554,530 442,522 Q432,448 442,374 Z"
+        fill="#141a16"
+        stroke="#4f493e"
+        strokeWidth="2.8"
       />
       <g clipPath="url(#cp-tv)">
-        <rect x="428" y="368" width="212" height="248" fill="url(#g-screen)" className="tv-flicker" />
-        {/* Vintage Monochrome Broadcast Test Card / Product Menu Preview */}
-        <g opacity="0.88">
-          <rect x="448" y="392" width="172" height="20" fill="#dce6e0" opacity="0.2" />
-          <text x="534" y="406" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="11.5" fill="#ebf2ed" letterSpacing="2">
-            ĐÀI TRUYỀN HÌNH THANGNCT
+        <rect x="428" y="366" width="252" height="166" fill="url(#g-screen)" className="tv-flicker" />
+        {/* Vintage DOS / Terminal Screen Preview */}
+        <g opacity="0.92">
+          <rect x="448" y="382" width="212" height="18" fill="#dcebe2" opacity="0.2" />
+          <text x="554" y="395" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fontWeight="700" fill="#ebf5ef" letterSpacing="1">
+            THANGNCT-OS v2.0 · {timeString}
           </text>
-          {/* Classic monochrome test circle & bars */}
-          <circle cx="534" cy="486" r="56" fill="none" stroke="#e4ede7" strokeWidth="1.4" opacity="0.55" />
-          <line x1="454" y1="486" x2="614" y2="486" stroke="#e4ede7" strokeWidth="0.9" opacity="0.4" />
-          <line x1="534" y1="422" x2="534" y2="552" stroke="#e4ede7" strokeWidth="0.9" opacity="0.4" />
-          <rect x="480" y="458" width="108" height="54" rx="2" fill="#17201c" stroke="#dbe6df" strokeWidth="1.4" opacity="0.85" />
-          <text x="534" y="481" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="15" fontWeight="700" fill="#f3f8f5" letterSpacing="1.5">
+          <text x="454" y="422" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#d4e8dc">
+            C:\THANGNCT&gt; DIR /SAN-PHAM
+          </text>
+          <rect x="454" y="432" width="200" height="52" rx="2" fill="#141e19" stroke="#cfe3d7" strokeWidth="1.2" opacity="0.86" />
+          <text x="554" y="454" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="15" fontWeight="700" fill="#f3faf6" letterSpacing="1.6">
             KHO SẢN PHẨM
           </text>
-          <text x="534" y="500" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#bfd0c6">
-            KÊNH 01 · {timeString}
+          <text x="554" y="473" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="#b8d0c2">
+            5 DỰ ÁN · [ ENTER ĐỂ MỞ ]
           </text>
-          <text x="534" y="582" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9.5" fill="#e1ece5" opacity="0.9">
-            [ BẤM VẶN KÊNH XEM DỰ ÁN ]
+          <text x="454" y="506" fontFamily="JetBrains Mono, monospace" fontSize="9" fill="#e1f0e7" opacity="0.9">
+            &gt; READY_
           </text>
         </g>
 
         {/* Rolling CRT refresh bar + scanlines + vignette + curved glare */}
-        <rect x="428" y="368" width="212" height="28" fill="#ffffff" opacity="0.06" className="tv-roll" />
-        <rect x="428" y="368" width="212" height="248" fill="url(#p-scan)" />
-        <rect x="428" y="368" width="212" height="248" fill="url(#g-crt-vignette)" />
-        <path d="M440,378 Q490,374 522,380 L452,476 Q436,435 440,378 Z" fill="url(#g-glare)" />
+        <rect x="428" y="366" width="252" height="24" fill="#ffffff" opacity="0.06" className="tv-roll" />
+        <rect x="428" y="366" width="252" height="166" fill="url(#p-scan)" />
+        <rect x="428" y="366" width="252" height="166" fill="url(#g-crt-vignette)" />
+        <path d="M442,374 Q500,370 538,376 L456,460 Q438,422 442,374 Z" fill="url(#g-glare)" />
       </g>
 
-      {/* Right Control Panel on TV */}
-      <rect x="642" y="376" width="46" height="232" rx="4" fill="#1a1410" stroke="#3a2f27" strokeWidth="1" />
-      {/* Vertical Speaker Grille Slats */}
-      <rect x="648" y="384" width="34" height="72" rx="2" fill="url(#p-cloth)" />
-      {Array.from({ length: 6 }).map((_, i) => (
-        <line key={i} x1="650" y1={392 + i * 11} x2="680" y2={392 + i * 11} stroke="#2a1c10" strokeWidth="1.5" opacity="0.6" />
-      ))}
-
-      {/* VHF / UHF Rotary Tuning Knobs */}
-      <g>
-        <circle cx="665" cy="486" r="16" fill="#0d0a08" stroke="#6a5846" strokeWidth="1.2" />
-        <circle cx="665" cy="486" r="12.5" fill="url(#g-knob)" />
-        <line x1="665" y1="476" x2="665" y2="496" stroke="#c8942f" strokeWidth="3" strokeLinecap="round" transform="rotate(-25 665 486)" />
-
-        <circle cx="665" cy="532" r="16" fill="#0d0a08" stroke="#6a5846" strokeWidth="1.2" />
-        <circle cx="665" cy="532" r="12.5" fill="url(#g-knob)" />
-        <line x1="665" y1="522" x2="665" y2="542" stroke="#c8942f" strokeWidth="3" strokeLinecap="round" transform="rotate(35 665 532)" />
-      </g>
-
-      {/* Small Contrast/Volume Knobs + Power LED */}
-      <circle cx="655" cy="572" r="6" fill="url(#g-knob)" stroke="#5c4b3a" strokeWidth="1" />
-      <circle cx="675" cy="572" r="6" fill="url(#g-knob)" stroke="#5c4b3a" strokeWidth="1" />
-      <circle cx="665" cy="594" r="3.2" fill="#e8593c" />
-      <text x="665" y="618" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="8" fill="#c9a55b" letterSpacing="1.5">
-        NEPTUN
+      {/* Monitor Bottom Chin Controls & Brand Badge */}
+      <rect x="444" y="542" width="64" height="13" rx="2" fill="#2c2720" />
+      <text x="476" y="551.5" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="8" fill="#f0dfb8" letterSpacing="1.5">
+        PC-95 CRT
       </text>
+      {/* Contrast / Brightness dials + Power LED */}
+      <circle cx="604" cy="548" r="5" fill="#b0a287" stroke="#5e5442" strokeWidth="1" />
+      <circle cx="622" cy="548" r="5" fill="#b0a287" stroke="#5e5442" strokeWidth="1" />
+      <rect x="640" y="544" width="16" height="9" rx="1.5" fill="#9c8f75" stroke="#594f3e" strokeWidth="1" />
+      <circle cx="668" cy="548.5" r="3" fill="#4ce870" />
+
+      {/* Compact Vintage Beige Mechanical Keyboard in front of PC */}
+      <g>
+        <polygon points="434,644 674,644 686,676 422,676" fill="url(#g-pc-beige)" stroke="#6e624c" strokeWidth="1.6" />
+        <polygon points="422,676 686,676 686,681 422,681" fill="#9c8e73" />
+        {/* Key rows */}
+        {[0, 1, 2].map((row) => (
+          <rect
+            key={row}
+            x={438 - row * 3}
+            y={649 + row * 8}
+            width={232 + row * 6}
+            height="5.5"
+            rx="1"
+            fill="#f5eedc"
+            stroke="#9c8e73"
+            strokeWidth="0.7"
+          />
+        ))}
+      </g>
     </g>
   )
 }
@@ -725,7 +741,7 @@ function FilmCamera({ lite }: { lite: boolean }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Folded Vintage Vietnamese Newspaper (Báo giấy gấp · Tin vắn P.204)  */
+/* Folded Vintage Vietnamese Newspaper (Báo giấy gấp · Tin vắn ở nhà)  */
 /* ------------------------------------------------------------------ */
 function FoldedNewspaper({ lite }: { lite: boolean }) {
   return (
@@ -738,7 +754,7 @@ function FoldedNewspaper({ lite }: { lite: boolean }) {
       {/* Red Newspaper Masthead */}
       <rect x="14" y="15" width="84" height="11" fill="#b3261e" />
       <text x="56" y="23" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="7.5" fontWeight="700" fill="#fff3d6" letterSpacing="1.4">
-        TIN VẮN P.204
+        TIN VẮN HÔM NAY
       </text>
       {/* Headline & columns */}
       <line x1="14" y1="32" x2="96" y2="31" stroke="#2b1e15" strokeWidth="2.2" />
@@ -838,9 +854,9 @@ export const DeskLayer = memo(function DeskLayer({ lampOn, radioPlaying, fanSpee
         </g>
       </Hotspot>
 
-      {/* 2. BLACK & WHITE TUBE TV (PRODUCTS) */}
-      <Hotspot {...hs} id="products" label="Tivi đen trắng — Kho sản phẩm" beacon={[534, 386]}>
-        <TubeTV timeString={timeString} lite={lite} />
+      {/* 2. VINTAGE BEIGE CRT DESKTOP COMPUTER (PRODUCTS) */}
+      <Hotspot {...hs} id="products" label="Máy tính CRT đời cũ — Kho sản phẩm" beacon={[554, 386]}>
+        <VintagePC timeString={timeString} lite={lite} />
       </Hotspot>
 
       {/* 3. PHÍCH RẠNG ĐÔNG & BỘ ẤM CHÉN TRÀ */}
@@ -875,8 +891,8 @@ export const DeskLayer = memo(function DeskLayer({ lampOn, radioPlaying, fanSpee
         <FilmCamera lite={lite} />
       </Hotspot>
 
-      {/* 9. TỜ BÁO GIẤY GẤP (TIN VẮN PHÒNG 204) */}
-      <Hotspot {...hs} id="newspaper" label="Báo giấy gấp — Tin vắn & Cập nhật phòng 204" beacon={[450, 762]}>
+      {/* 9. TỜ BÁO GIẤY GẤP (TIN VẮN Ở NHÀ) */}
+      <Hotspot {...hs} id="newspaper" label="Báo giấy gấp — Tin vắn & Cập nhật mới" beacon={[450, 762]}>
         <FoldedNewspaper lite={lite} />
       </Hotspot>
     </svg>

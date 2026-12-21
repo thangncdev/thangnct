@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Tv,
+  Monitor,
   BookOpen,
   Phone,
   Volume2,
@@ -182,7 +182,7 @@ export default function App() {
       setCeilingLightOn((v) => {
         const next = !v
         soundEngine.playFluorescentSwitch(next)
-        showToast(next ? '⚡ Đã bật đèn tuýp trần phòng 204' : '🌑 Đã tắt đèn tuýp trần', 1800)
+        showToast(next ? '⚡ Đã bật đèn tuýp trần' : '🌑 Đã tắt đèn tuýp trần', 1800)
         return next
       })
       return
@@ -246,7 +246,7 @@ export default function App() {
         achievementShownRef.current = true
         window.setTimeout(() => {
           soundEngine.playAchievement()
-          showToast(`🏆 Hoàn thành: Bạn đã khám phá trọn vẹn ${QUEST_ITEMS.length}/${QUEST_ITEMS.length} món đồ trong phòng 204!`, 4800)
+          showToast(`🏆 Hoàn thành: Bạn đã khám phá trọn vẹn ${QUEST_ITEMS.length}/${QUEST_ITEMS.length} món đồ trong góc làm việc!`, 4800)
         }, 650)
       }
       return next
@@ -342,7 +342,7 @@ export default function App() {
             onClick={() => handleSelectHotspot('about')}
             className="enamel-plate rounded-md px-2.5 py-1 font-poster text-[11px] font-bold tracking-[0.18em] text-white uppercase transition hover:brightness-110"
           >
-            P.204 · {PROFILE.displayName}
+            {PROFILE.displayName} · HÀ NỘI
           </button>
 
           <button
@@ -428,9 +428,9 @@ export default function App() {
               type="button"
               onClick={() => handleSelectHotspot('products')}
               className="rounded-md p-1.5 text-amber-100/90 transition hover:bg-amber-400/20 hover:text-amber-200"
-              title="Tivi đen trắng · Sản phẩm"
+              title="Máy tính CRT · Sản phẩm"
             >
-              <Tv className="h-3.5 w-3.5 text-amber-300" />
+              <Monitor className="h-3.5 w-3.5 text-amber-300" />
             </button>
             <button
               type="button"

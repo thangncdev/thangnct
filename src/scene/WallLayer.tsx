@@ -245,7 +245,7 @@ function Poster({ lite }: { lite: boolean }) {
         })}
 
         <text x={cx} y="92" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="10" fill="#f7dcb0" letterSpacing="3">
-          PHÒNG 204 · THANGNCT
+          GÓC NHÀ · THANGNCT
         </text>
         <text x={cx + 3} y="156" textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight="700" fontSize="56" fill="#5e0f0a">
           LAO ĐỘNG

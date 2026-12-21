@@ -274,7 +274,7 @@ export function BaoCapCloseups({
           </div>
 
           {/* ================================================================= */}
-          {/* 1. TIVI ĐEN TRẮNG NEPTUN (WOOD-WALNUT + MONOCHROME CRT + STATIC)  */}
+          {/* 1. MÁY TÍNH CRT ĐỜI CŨ (BEIGE MONITOR + DOS CRT + FLOPPY LIST)    */}
           {/* ================================================================= */}
           {activeModal === 'products' && (
             <motion.div
@@ -284,16 +284,16 @@ export function BaoCapCloseups({
               exit={{ opacity: 0, scale: 0.82, y: 20 }}
               transition={{ duration: 0.44, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="wood-walnut relative flex max-h-[82vh] w-full max-w-4xl flex-col rounded-[26px] border-2 border-[#32190a] p-4 sm:p-6"
+              className="pc-beige relative flex max-h-[80dvh] w-full max-w-4xl flex-col rounded-[24px] border-2 border-[#7a6d56] p-4 sm:p-6"
             >
-              <div className="grid max-h-[72vh] flex-1 gap-4 md:grid-cols-12">
-                {/* Monochrome Curved CRT Screen */}
-                <div className="crt-screen relative flex flex-col overflow-hidden rounded-[28px] border-[7px] border-[#18120d] shadow-[inset_0_0_24px_rgba(0,0,0,0.9)] md:col-span-9">
+              <div className="grid max-h-[70dvh] flex-1 gap-4 md:grid-cols-12">
+                {/* Monochrome Curved CRT Monitor Screen */}
+                <div className="crt-screen relative flex flex-col overflow-hidden rounded-[24px] border-[7px] border-[#8c7f67] shadow-[inset_0_0_24px_rgba(0,0,0,0.9)] md:col-span-9">
                   <div className="crt-scan pointer-events-none absolute inset-0 z-20 opacity-45" />
                   <div className="crt-vignette pointer-events-none absolute inset-0 z-20" />
                   <div className="crt-glare pointer-events-none absolute inset-0 z-20" />
 
-                  {/* Static Snow Burst on Channel Switch */}
+                  {/* Static Sync Burst on Floppy/Project Switch */}
                   {staticBurstKey > 0 && (
                     <div
                       key={staticBurstKey}
@@ -301,10 +301,10 @@ export function BaoCapCloseups({
                     />
                   )}
 
-                  {/* Broadcast Header Strip */}
+                  {/* DOS Terminal Header Strip */}
                   <div className="relative z-10 flex items-center justify-between border-b border-white/15 bg-black/35 px-4 py-2 font-mono-vn text-[11px] text-[#dce8e1]">
-                    <span className="font-poster tracking-widest uppercase">
-                      ĐÀI TRUYỀN HÌNH THANGNCT · KÊNH 0{channelIdx + 1}
+                    <span className="font-mono-vn tracking-wider uppercase">
+                      C:\THANGNCT\SAN-PHAM\0{channelIdx + 1}
                     </span>
                     <span>
                       {selectedProduct.year} · {selectedProduct.status.toUpperCase()}
@@ -401,21 +401,31 @@ export function BaoCapCloseups({
                   </div>
                 </div>
 
-                {/* Right-Side Walnut TV Control Strip (Cloth Speaker + Rotary VHF Knob + Channels) */}
-                <div className="flex flex-col justify-between rounded-2xl border border-[#241207] bg-[#1e120a] p-3.5 text-[#ebd9b8] md:col-span-3">
+                {/* Right-Side Beige PC Floppy Drive & Directory Control Panel */}
+                <div className="flex flex-col justify-between rounded-2xl border border-[#8f826a] bg-[#c7baa0] p-3.5 text-[#2b2419] shadow-inner md:col-span-3">
                   <div>
-                    <div className="cloth-grille h-16 w-full rounded-lg border border-[#4a321b]" />
-                    <div className="mt-3 text-center font-poster text-[11px] tracking-[0.22em] text-[#d6b267]">
-                      VẶN KÊNH VHF
+                    {/* 3.5" Floppy Disk Drive Slot */}
+                    <div className="rounded-lg border border-[#857860] bg-[#b5a78c] p-2.5 shadow-inner">
+                      <div className="h-2.5 w-full rounded-xs bg-[#26221c]" />
+                      <div className="mt-2 flex items-center justify-between">
+                        <span className="h-2 w-2 rounded-full bg-[#e89a2c]" />
+                        <span className="font-mono-vn text-[9px] font-bold tracking-wider text-[#4d4334]">
+                          Ổ ĐĨA A:\ 3.5&quot;
+                        </span>
+                      </div>
                     </div>
 
-                    {/* Tactile Rotating Channel Knob */}
+                    <div className="mt-3 text-center font-poster text-[11px] tracking-[0.2em] text-[#4d3f2d]">
+                      CHỌN THƯ MỤC
+                    </div>
+
+                    {/* Tactile Prev / Next + Disk Switch */}
                     <div className="mt-2 flex items-center justify-center gap-2">
                       <button
                         type="button"
                         onClick={() => switchTvChannel(channelIdx - 1)}
-                        className="rounded border border-[#5a3d24] bg-[#2f1d11] p-1.5 text-amber-200 hover:bg-[#422a19]"
-                        title="Kênh trước"
+                        className="rounded border border-[#7d7058] bg-[#e6dbc2] p-1.5 text-[#2b2216] shadow-xs hover:bg-[#f5ecd7]"
+                        title="Dự án trước"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </button>
@@ -423,37 +433,37 @@ export function BaoCapCloseups({
                       <button
                         type="button"
                         onClick={() => switchTvChannel(channelIdx + 1)}
-                        title="Xoay sang kênh tiếp theo"
-                        className="relative flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#6e5236] bg-gradient-to-br from-[#523b28] to-[#1a1009] shadow-lg transition hover:brightness-110 active:scale-95"
+                        title="Chuyển sang sản phẩm tiếp theo"
+                        className="relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#7d7058] bg-gradient-to-br from-[#f2e8d0] to-[#b5a78c] shadow transition hover:brightness-105 active:scale-95"
                       >
                         <motion.div
                           animate={{ rotate: channelIdx * 72 }}
                           transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                          className="h-11 w-2 rounded-full bg-gradient-to-b from-[#f3d17a] to-[#94681c]"
+                          className="h-8 w-1.5 rounded-full bg-[#3a3022]"
                         />
                       </button>
 
                       <button
                         type="button"
                         onClick={() => switchTvChannel(channelIdx + 1)}
-                        className="rounded border border-[#5a3d24] bg-[#2f1d11] p-1.5 text-amber-200 hover:bg-[#422a19]"
-                        title="Kênh sau"
+                        className="rounded border border-[#7d7058] bg-[#e6dbc2] p-1.5 text-[#2b2216] shadow-xs hover:bg-[#f5ecd7]"
+                        title="Dự án sau"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </button>
                     </div>
 
-                    {/* Direct Channel Buttons */}
-                    <div className="mt-4 space-y-1.5">
+                    {/* Direct Project Files */}
+                    <div className="mt-3.5 space-y-1.5">
                       {PRODUCTS.map((p, idx) => (
                         <button
                           key={p.id}
                           type="button"
                           onClick={() => switchTvChannel(idx)}
-                          className={`flex w-full items-center justify-between rounded px-2.5 py-1.5 text-left font-mono-vn text-[11px] transition ${
+                          className={`flex w-full items-center justify-between rounded border px-2.5 py-1.5 text-left font-mono-vn text-[11px] transition ${
                             idx === channelIdx
-                              ? 'bg-[#d6a953] font-bold text-[#1e1006]'
-                              : 'bg-[#2c1b10] text-[#cbb692] hover:bg-[#3c2517]'
+                              ? 'border-[#2b4d3b] bg-[#21332a] font-bold text-[#e6f5ec] shadow-xs'
+                              : 'border-[#9c8e73] bg-[#e6dbc2] text-[#3a2f22] hover:bg-[#f5ecd7]'
                           }`}
                         >
                           <span className="truncate">0{idx + 1}. {p.name}</span>
@@ -462,9 +472,9 @@ export function BaoCapCloseups({
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-2.5 font-poster text-[11px] tracking-[0.25em] text-[#c7a158]">
-                    <span>NEPTUN 429</span>
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#e8593c] shadow-[0_0_8px_#e8593c]" />
+                  <div className="mt-4 flex items-center justify-between border-t border-[#9c8e73] pt-2.5 font-poster text-[11px] tracking-[0.22em] text-[#4a3e2e]">
+                    <span>PC-95 CRT</span>
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#39d360] shadow-[0_0_8px_#39d360]" />
                   </div>
                 </div>
               </div>
@@ -575,7 +585,7 @@ export function BaoCapCloseups({
                                 <rect x="34" y="24" width="8" height="5" rx="1.5" fill="none" stroke="#f5e6c4" strokeWidth="1.2" />
                                 <line x1="30" y1="26.5" x2="34" y2="26.5" stroke="#f5e6c4" strokeWidth="1.2" />
                                 <text x="32" y="73" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="6.5" fill="#f7e9cb" letterSpacing="1">
-                                  P.204
+                                  HÀ NỘI
                                 </text>
                               </svg>
                             </div>
@@ -614,7 +624,7 @@ export function BaoCapCloseups({
                               {/* Official Red Circular Stamp + Blue Ink Handwritten Signature */}
                               <div className="mt-4 flex items-end justify-between border-t border-dashed border-[#cbb58d] pt-3">
                                 <div className="flex h-16 w-16 -rotate-12 flex-col items-center justify-center rounded-full border-2 border-[#b8231c]/80 text-center font-poster text-[7px] leading-tight font-bold tracking-wider text-[#b8231c]/85 shadow-inner">
-                                  <span>PHÒNG 204</span>
+                                  <span>GÓC NHÀ</span>
                                   <span className="my-0.5 border-y border-[#b8231c]/60 px-1 text-[8px]">THANGNCT</span>
                                   <span>HÀ NỘI</span>
                                 </div>
@@ -1193,7 +1203,7 @@ export function BaoCapCloseups({
                         const social = idx < SOCIAL_LINKS.length ? SOCIAL_LINKS[idx] : null
                         const extraNotes: Record<number, string> = {
                           7: '117 · Báo giờ chuẩn Bưu điện Hà Nội',
-                          8: 'Bưu điện Bờ Hồ · Phòng 204 đang trực máy',
+                          8: 'Bưu điện Bờ Hồ · Góc nhà thangnct đang trực máy',
                           9: 'Khí tượng Thủy văn · Chúc một ngày nắng ấm',
                           0: '1080 · Tổng đài giải đáp — chọn số 1–6 để nối máy!',
                         }
@@ -1460,7 +1470,7 @@ export function BaoCapCloseups({
           )}
 
           {/* ================================================================= */}
-          {/* 8. KỆ SÁCH GỖ — TỦ SÁCH & GHI CHÉP PHÒNG 204                      */}
+          {/* 8. KỆ SÁCH GỖ — TỦ SÁCH & GHI CHÉP TẠI NHÀ                        */}
           {/* ================================================================= */}
           {activeModal === 'bookshelf' && (
             <motion.div
@@ -1476,7 +1486,7 @@ export function BaoCapCloseups({
                 <div className="flex items-center gap-2">
                   <BookMarked className="h-4 w-4 text-amber-300" />
                   <span className="font-poster text-sm tracking-[0.2em] uppercase">
-                    TỦ SÁCH GỖ & GHI CHÉP · PHÒNG 204
+                    TỦ SÁCH GỖ & GHI CHÉP · {PROFILE.displayName}
                   </span>
                 </div>
                 <span className="font-mono-vn text-[11px] text-amber-200/75">{SHELF_BOOKS.length} cuốn tiêu biểu</span>
@@ -1525,7 +1535,7 @@ export function BaoCapCloseups({
             >
               <div className="paper-tex relative rounded-lg border-4 border-double border-[#c7932d] p-5 text-center text-[#2b1a10] sm:p-7">
                 <div className="font-poster text-[11px] tracking-[0.26em] text-[#7a4b1f] uppercase">
-                  KHU TẬP THỂ PHÒNG 204 · HÀ NỘI
+                  GÓC LÀM VIỆC TẠI NHÀ · HÀ NỘI
                 </div>
                 <div className="mt-1 flex items-center justify-center gap-2 text-[#b8231c]">
                   <Award className="h-6 w-6" />
@@ -1564,13 +1574,13 @@ export function BaoCapCloseups({
 
                 <div className="mt-5 flex items-center justify-between px-2">
                   <div className="text-left font-mono-vn text-[10px] text-[#7a5b3e]">
-                    Số hiệu: 204/GK-HN
+                    Số hiệu: 01/GK-HN
                     <br />
                     Năm {dateInfo.solarYear}
                   </div>
                   <div className="flex h-16 w-16 -rotate-12 flex-col items-center justify-center rounded-full border-2 border-[#b8231c]/80 font-poster text-[7px] font-bold tracking-wider text-[#b8231c]/85">
                     <span>BAN THI ĐUA</span>
-                    <span className="my-0.5 border-y border-[#b8231c]/60 px-1 text-[8px]">P.204</span>
+                    <span className="my-0.5 border-y border-[#b8231c]/60 px-1 text-[8px]">HÀ NỘI</span>
                     <span>ĐÃ CHỨNG NHẬN</span>
                   </div>
                 </div>
@@ -1749,7 +1759,7 @@ export function BaoCapCloseups({
           )}
 
           {/* ================================================================= */}
-          {/* 11. TỜ BÁO GIẤY GẤP — TIN VẮN & NHẬT KÝ PHÒNG 204                 */}
+          {/* 11. TỜ BÁO GIẤY GẤP — TIN VẮN & NHẬT KÝ GÓC NHÀ                   */}
           {/* ================================================================= */}
           {activeModal === 'newspaper' && (
             <motion.div
@@ -1764,13 +1774,13 @@ export function BaoCapCloseups({
               {/* Classic Vietnamese Broadsheet Masthead */}
               <div className="border-b-4 border-double border-[#2b1d12] pb-3 text-center">
                 <div className="flex items-center justify-between font-mono-vn text-[10px] text-[#6e5339]">
-                  <span>SỐ 204 · PHÁT HÀNH NỘI BỘ</span>
+                  <span>BẢN TIN GÓC NHÀ · {PROFILE.displayName.toUpperCase()}</span>
                   <span>HÀ NỘI, {dateInfo.solarDay}/{dateInfo.solarMonth}/{dateInfo.solarYear}</span>
                 </div>
                 <div className="mt-1 flex items-center justify-center gap-2 text-[#b3261e]">
                   <Newspaper className="h-5 w-5" />
                   <h2 className="font-poster text-3xl font-bold tracking-[0.18em] uppercase sm:text-4xl">
-                    TIN VẮN PHÒNG 204
+                    TIN VẮN HÔM NAY
                   </h2>
                 </div>
                 <div className="mt-0.5 font-serif-vn text-xs italic text-[#5c4028]">

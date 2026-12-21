@@ -183,6 +183,15 @@ export function SceneDefs() {
           <stop offset="0" stopColor="#f8f1df" />
           <stop offset="1" stopColor="#d4c4a0" />
         </linearGradient>
+        <linearGradient id="g-pc-beige" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ece2c8" />
+          <stop offset="0.55" stopColor="#d7cab0" />
+          <stop offset="1" stopColor="#b5a688" />
+        </linearGradient>
+        <linearGradient id="g-pc-beige-dark" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c7ba9e" />
+          <stop offset="1" stopColor="#9c8e73" />
+        </linearGradient>
         <radialGradient id="g-bakelite" cx="0.35" cy="0.25" r="0.95">
           <stop offset="0" stopColor="#4d4d4d" />
           <stop offset="0.5" stopColor="#1b1b1b" />
@@ -338,7 +347,7 @@ export function SceneDefs() {
           <rect x="205" y="45" width="540" height="490" />
         </clipPath>
         <clipPath id="cp-tv">
-          <path d="M442,378 Q534,369 626,378 Q638,492 626,606 Q534,615 442,606 Q430,492 442,378 Z" />
+          <path d="M442,374 Q554,366 666,374 Q676,448 666,522 Q554,530 442,522 Q432,448 442,374 Z" />
         </clipPath>
         <clipPath id="cp-clockdoor">
           <rect x="866" y="168" width="68" height="158" rx="6" />
