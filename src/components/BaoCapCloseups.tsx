@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
+  X,
   ExternalLink,
   Heart,
   CloudRain,
@@ -233,25 +234,44 @@ export function BaoCapCloseups({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
           style={{ perspective: '1400px' }}
-          className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/58 p-3 backdrop-blur-[3px] sm:p-6"
+          className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/62 px-3 pt-16 pb-4 backdrop-blur-[3px] sm:p-6 sm:pt-16"
           onClick={onClose}
         >
-          {/* Step-Back Game Button */}
-          <motion.button
-            type="button"
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -12 }}
-            transition={{ delay: 0.1 }}
-            onClick={(e) => {
-              e.stopPropagation()
-              onClose()
-            }}
-            className="hud-chip mb-3 inline-flex items-center gap-2 self-start rounded-full px-4 py-2 text-xs font-bold transition hover:brightness-105 active:scale-95 sm:ml-4"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>[ESC] Lùi lại góc phòng</span>
-          </motion.button>
+          {/* Pinned Top Close Bar (Always visible & tappable on every phone screen) */}
+          <div className="pointer-events-none fixed inset-x-3 top-3 z-50 flex items-center justify-between sm:inset-x-6 sm:top-4">
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, x: -16 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ delay: 0.08 }}
+              onClick={(e) => {
+                e.stopPropagation()
+                onClose()
+              }}
+              className="hud-chip pointer-events-auto inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition hover:brightness-105 active:scale-95"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">[ESC] Lùi lại góc phòng</span>
+              <span className="sm:hidden">Lùi lại phòng</span>
+            </motion.button>
+
+            <motion.button
+              type="button"
+              initial={{ opacity: 0, scale: 0.85 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.85 }}
+              transition={{ delay: 0.08 }}
+              onClick={(e) => {
+                e.stopPropagation()
+                onClose()
+              }}
+              aria-label="Đóng cửa sổ"
+              className="hud-chip pointer-events-auto flex h-9 w-9 items-center justify-center rounded-full transition hover:brightness-105 active:scale-95"
+            >
+              <X className="h-4 w-4" />
+            </motion.button>
+          </div>
 
           {/* ================================================================= */}
           {/* 1. TIVI ĐEN TRẮNG NEPTUN (WOOD-WALNUT + MONOCHROME CRT + STATIC)  */}
@@ -713,11 +733,11 @@ export function BaoCapCloseups({
               exit={{ opacity: 0, scale: 0.85, y: 20 }}
               transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="wood-honey w-full max-w-2xl rounded-3xl border-2 border-[#593314] p-5 text-[#f7ebd4]"
+              className="wood-honey retro-scroll max-h-[80dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-[#593314] p-4 text-[#f7ebd4] sm:p-5"
             >
               {/* Woven Cloth Speaker Grille */}
               <div
-                className={`cloth-grille relative flex h-28 items-center justify-center rounded-xl border-2 border-[#5a3b1f] ${
+                className={`cloth-grille relative flex h-20 items-center justify-center rounded-xl border-2 border-[#5a3b1f] sm:h-28 ${
                   radioPlaying ? 'speaker-pulse' : ''
                 }`}
               >
@@ -780,31 +800,58 @@ export function BaoCapCloseups({
               </div>
 
               {/* Dual Tactile Rotary Knobs + 5 Ivory Piano Push Keys */}
-              <div className="mt-4 flex flex-col gap-3 rounded-xl bg-[#24140a] p-3 sm:flex-row sm:items-center">
-                {/* Left Knob: Volume / Power */}
-                <button
-                  type="button"
-                  title="Núm âm lượng · Bấm bật/tắt đài"
-                  onClick={() => {
-                    soundEngine.playKnob()
-                    setVolumeKnobDeg((d) => d + 48)
-                    onToggleRadio()
-                  }}
-                  className="mx-auto flex shrink-0 flex-col items-center gap-1"
-                >
-                  <div className="relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#c8a567] bg-gradient-to-br from-[#fff5dc] via-[#d9c79e] to-[#8c7853] shadow-lg">
-                    <motion.div
-                      animate={{ rotate: volumeKnobDeg }}
-                      transition={{ type: 'spring', stiffness: 240, damping: 18 }}
-                      className="flex h-9 w-9 items-start justify-center rounded-full border border-[#6e5838] bg-gradient-to-br from-[#d9a841] to-[#7a5216] pt-1"
-                    >
-                      <span className="h-2.5 w-1 rounded-full bg-[#24140a]" />
-                    </motion.div>
-                  </div>
-                  <span className="font-mono-vn text-[9px] tracking-wider text-amber-200/75 uppercase">Âm lượng</span>
-                </button>
+              <div className="mt-3.5 flex flex-col gap-3 rounded-xl bg-[#24140a] p-3 sm:flex-row sm:items-center">
+                {/* Knobs row on mobile, split left/right on desktop via contents */}
+                <div className="flex items-center justify-around sm:contents">
+                  {/* Left Knob: Volume / Power */}
+                  <button
+                    type="button"
+                    title="Núm âm lượng · Bấm bật/tắt đài"
+                    onClick={() => {
+                      soundEngine.playKnob()
+                      setVolumeKnobDeg((d) => d + 48)
+                      onToggleRadio()
+                    }}
+                    className="flex shrink-0 flex-col items-center gap-1 sm:order-1"
+                  >
+                    <div className="relative flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#c8a567] bg-gradient-to-br from-[#fff5dc] via-[#d9c79e] to-[#8c7853] shadow-lg sm:h-12 sm:w-12">
+                      <motion.div
+                        animate={{ rotate: volumeKnobDeg }}
+                        transition={{ type: 'spring', stiffness: 240, damping: 18 }}
+                        className="flex h-8 w-8 items-start justify-center rounded-full border border-[#6e5838] bg-gradient-to-br from-[#d9a841] to-[#7a5216] pt-1 sm:h-9 sm:w-9"
+                      >
+                        <span className="h-2.5 w-1 rounded-full bg-[#24140a]" />
+                      </motion.div>
+                    </div>
+                    <span className="font-mono-vn text-[9px] tracking-wider text-amber-200/75 uppercase">Âm lượng</span>
+                  </button>
 
-                <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-5">
+                  {/* Right Knob: Frequency Tuning */}
+                  <button
+                    type="button"
+                    title="Núm dò sóng · Bấm chuyển băng tần"
+                    onClick={() => {
+                      soundEngine.playKnob()
+                      setTunerKnobDeg((d) => d + 60)
+                      const currIdx = RADIO_CHANNELS.findIndex((c) => c.id === activeChannel.id)
+                      onSelectChannel(RADIO_CHANNELS[(currIdx + 1) % RADIO_CHANNELS.length])
+                    }}
+                    className="flex shrink-0 flex-col items-center gap-1 sm:order-3"
+                  >
+                    <div className="relative flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#c8a567] bg-gradient-to-br from-[#fff5dc] via-[#d9c79e] to-[#8c7853] shadow-lg sm:h-12 sm:w-12">
+                      <motion.div
+                        animate={{ rotate: tunerKnobDeg }}
+                        transition={{ type: 'spring', stiffness: 240, damping: 18 }}
+                        className="flex h-8 w-8 items-start justify-center rounded-full border border-[#6e5838] bg-gradient-to-br from-[#d9a841] to-[#7a5216] pt-1 sm:h-9 sm:w-9"
+                      >
+                        <span className="h-2.5 w-1 rounded-full bg-[#24140a]" />
+                      </motion.div>
+                    </div>
+                    <span className="font-mono-vn text-[9px] tracking-wider text-amber-200/75 uppercase">Dò sóng</span>
+                  </button>
+                </div>
+
+                <div className="grid flex-1 grid-cols-2 gap-2 sm:order-2 sm:grid-cols-5">
                   <button
                     type="button"
                     data-pressed={radioPlaying}
@@ -812,7 +859,7 @@ export function BaoCapCloseups({
                       soundEngine.playTapeClunk()
                       onToggleRadio()
                     }}
-                    className="ivory-key rounded-lg py-3 font-poster text-xs font-bold tracking-wider uppercase"
+                    className="ivory-key rounded-lg py-2.5 font-poster text-xs font-bold tracking-wider uppercase sm:py-3"
                   >
                     {radioPlaying ? '■ TẮT' : '▶ BẬT'}
                   </button>
@@ -827,7 +874,7 @@ export function BaoCapCloseups({
                         setTunerKnobDeg((d) => d + 55)
                         onSelectChannel(ch)
                       }}
-                      className="ivory-key rounded-lg px-1.5 py-3 font-mono-vn text-[10px] font-bold"
+                      className="ivory-key rounded-lg px-1.5 py-2.5 font-mono-vn text-[10px] font-bold sm:py-3"
                     >
                       BĂNG {idx + 1} · {ch.freq.replace(' MHz', '')}
                     </button>
@@ -840,36 +887,12 @@ export function BaoCapCloseups({
                       soundEngine.playTapeClunk()
                       onToggleRainAudio()
                     }}
-                    className="ivory-key col-span-2 flex items-center justify-center gap-1 rounded-lg py-3 font-poster text-xs font-bold tracking-wider sm:col-span-1"
+                    className="ivory-key col-span-2 flex items-center justify-center gap-1 rounded-lg py-2.5 font-poster text-xs font-bold tracking-wider sm:col-span-1 sm:py-3"
                   >
                     <CloudRain className="h-3.5 w-3.5" />
                     <span>{rainAudio ? 'MƯA' : 'TẮT'}</span>
                   </button>
                 </div>
-
-                {/* Right Knob: Frequency Tuning */}
-                <button
-                  type="button"
-                  title="Núm dò sóng · Bấm chuyển băng tần"
-                  onClick={() => {
-                    soundEngine.playKnob()
-                    setTunerKnobDeg((d) => d + 60)
-                    const currIdx = RADIO_CHANNELS.findIndex((c) => c.id === activeChannel.id)
-                    onSelectChannel(RADIO_CHANNELS[(currIdx + 1) % RADIO_CHANNELS.length])
-                  }}
-                  className="mx-auto flex shrink-0 flex-col items-center gap-1"
-                >
-                  <div className="relative flex h-12 w-12 items-center justify-center rounded-full border-2 border-[#c8a567] bg-gradient-to-br from-[#fff5dc] via-[#d9c79e] to-[#8c7853] shadow-lg">
-                    <motion.div
-                      animate={{ rotate: tunerKnobDeg }}
-                      transition={{ type: 'spring', stiffness: 240, damping: 18 }}
-                      className="flex h-9 w-9 items-start justify-center rounded-full border border-[#6e5838] bg-gradient-to-br from-[#d9a841] to-[#7a5216] pt-1"
-                    >
-                      <span className="h-2.5 w-1 rounded-full bg-[#24140a]" />
-                    </motion.div>
-                  </div>
-                  <span className="font-mono-vn text-[9px] tracking-wider text-amber-200/75 uppercase">Dò sóng</span>
-                </button>
               </div>
 
               {/* Vintage Paper Broadcast Card (NOW) */}
