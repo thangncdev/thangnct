@@ -257,8 +257,8 @@ function Poster({ lite }: { lite: boolean }) {
           LÀ VINH QUANG
         </text>
         <rect x="1165" y="392" width="250" height="40" fill="#f1e0bb" />
-        <text x={cx} y="417" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="13" fontWeight="600" fill="#a8251c" letterSpacing="1.5">
-          GÓC NHỎ HÀ NỘI · LÀM ĐIỀU TỬ TẾ
+        <text x={cx} y="417" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="13" fontWeight="600" fill="#a8251c" letterSpacing="1.8">
+          CHĂM CHỈ · BỀN BỈ · VỮNG BƯỚC
         </text>
         <line x1="1165" y1="247" x2="1415" y2="247" stroke="#fff" strokeOpacity="0.12" />
         <line x1={cx} y1="62" x2={cx} y2="432" stroke="#000" strokeOpacity="0.08" />

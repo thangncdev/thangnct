@@ -253,18 +253,15 @@
 }
 
 .fan-spin-1 {
-  transform-box: fill-box;
-  transform-origin: center;
+  transform-origin: 0px 0px;
   animation: fanSpin 0.9s linear infinite;
 }
 .fan-spin-2 {
-  transform-box: fill-box;
-  transform-origin: center;
+  transform-origin: 0px 0px;
   animation: fanSpin 0.46s linear infinite;
 }
 .fan-spin-3 {
-  transform-box: fill-box;
-  transform-origin: center;
+  transform-origin: 0px 0px;
   animation: fanSpin 0.22s linear infinite;
 }
 @keyframes fanSpin {

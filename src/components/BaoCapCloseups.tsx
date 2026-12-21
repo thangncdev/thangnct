@@ -1667,9 +1667,24 @@ export function BaoCapCloseups({
                       ))}
                     </div>
 
-                    {/* Procedural 35mm Vintage Hanoi Film Illustration */}
-                    <div className="relative overflow-hidden rounded-md border border-amber-200/20">
-                      <svg viewBox="0 0 420 210" className="h-48 w-full sm:h-56" aria-hidden="true">
+                    {/* Real user photo (when imageUrl is provided) OR procedural 35mm film frame */}
+                    <div className="relative overflow-hidden rounded-md border border-amber-200/20 bg-[#12100e]">
+                      {photo.imageUrl ? (
+                        <div className="relative h-52 w-full sm:h-64">
+                          <img
+                            src={photo.imageUrl}
+                            alt={photo.title}
+                            className="h-full w-full object-cover"
+                            style={{ filter: 'contrast(1.04) saturate(0.92) sepia(0.08)' }}
+                          />
+                          {photo.dateStamp && (
+                            <span className="pointer-events-none absolute right-3 bottom-2 font-mono-vn text-xs font-bold tracking-wider text-[#ff9838] drop-shadow">
+                              {photo.dateStamp}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <svg viewBox="0 0 420 210" className="h-48 w-full sm:h-56" aria-hidden="true">
                         <defs>
                           <linearGradient id="g-film-bg" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0" stopColor={photo.palette[0]} />
@@ -1732,9 +1747,10 @@ export function BaoCapCloseups({
 
                         {/* Classic orange film date stamp in bottom right */}
                         <text x="398" y="196" textAnchor="end" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700" fill="#ff9838" opacity="0.9">
-                          ’86 12 21
+                          {photo.dateStamp ?? '’86 12 21'}
                         </text>
                       </svg>
+                      )}
                     </div>
 
                     {/* Bottom sprocket holes */}
@@ -1813,7 +1829,7 @@ export function BaoCapCloseups({
                   </h2>
                 </div>
                 <div className="mt-0.5 font-serif-vn text-xs italic text-[#5c4028]">
-                  “Góc nhỏ Hà Nội · Làm điều tử tế — Nhật ký cập nhật & chuyện bên bàn trà”
+                  “Nhật ký cập nhật & chuyện bên bàn trà”
                 </div>
               </div>
 

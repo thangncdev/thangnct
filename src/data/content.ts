@@ -328,6 +328,8 @@ export interface FilmPhoto {
   title: string
   caption: string
   filmStock: string
+  dateStamp?: string
+  imageUrl?: string
   palette: [string, string, string]
   scene: 'ho-guom' | 'tap-the' | 'pho-co' | 'ban-den'
 }

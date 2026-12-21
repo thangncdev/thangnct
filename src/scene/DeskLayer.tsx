@@ -660,21 +660,23 @@ function ToadFan({ speed, lite }: { speed: 0 | 1 | 2 | 3; lite: boolean }) {
       {/* Rear Guard Ring */}
       <circle cx={cx} cy={cy} r="54" fill="#142925" opacity="0.22" />
 
-      {/* Spinning 3-Blade Cream-Yellow Propeller */}
-      <g className={spinClass} style={{ transformOrigin: `${cx}px ${cy}px` }}>
-        {[0, 120, 240].map((deg) => (
-          <path
-            key={deg}
-            d={`M${cx},${cy} C${cx - 14},${cy - 18} ${cx - 18},${cy - 44} ${cx + 2},${cy - 46} C${cx + 20},${cy - 48} ${cx + 16},${cy - 18} ${cx},${cy} Z`}
-            fill="#e6cfa0"
-            stroke="#947b4e"
-            strokeWidth="1.2"
-            opacity={speed >= 2 ? 0.72 : 0.94}
-            transform={`rotate(${deg} ${cx} ${cy})`}
-          />
-        ))}
-        <circle cx={cx} cy={cy} r="10" fill="#2b6e62" stroke="#102e28" strokeWidth="1.5" />
-        <circle cx={cx} cy={cy} r="4.5" fill="#e6c46a" />
+      {/* Spinning 3-Blade Cream-Yellow Propeller (centered at local 0,0 so spin pivot never drifts) */}
+      <g transform={`translate(${cx} ${cy})`}>
+        <g className={spinClass}>
+          {[0, 120, 240].map((deg) => (
+            <path
+              key={deg}
+              d="M0,0 C-14,-18 -18,-44 2,-46 C20,-48 16,-18 0,0 Z"
+              fill="#e6cfa0"
+              stroke="#947b4e"
+              strokeWidth="1.2"
+              opacity={speed >= 2 ? 0.72 : 0.94}
+              transform={`rotate(${deg})`}
+            />
+          ))}
+          <circle cx="0" cy="0" r="10" fill="#2b6e62" stroke="#102e28" strokeWidth="1.5" />
+          <circle cx="0" cy="0" r="4.5" fill="#e6c46a" />
+        </g>
       </g>
 
       {/* Front Metal Wire Cage */}
@@ -705,11 +707,13 @@ function ToadFan({ speed, lite }: { speed: 0 | 1 | 2 | 3; lite: boolean }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Vintage 35mm Film SLR Camera (Máy ảnh phim cơ Zenit-E)              */
+/* Vintage 35mm Film SLR Camera (Máy ảnh phim cơ Zenit-E · Center Desk)*/
 /* ------------------------------------------------------------------ */
 function FilmCamera({ lite }: { lite: boolean }) {
   return (
-    <g transform="translate(274 784) rotate(5)">
+    <g transform="translate(556 728) scale(1.12) rotate(-4)">
+      {/* Generous invisible tap target for effortless mobile clicking */}
+      <rect x="-8" y="-8" width="110" height="74" fill="transparent" />
       <ellipse cx="46" cy="56" rx="48" ry="11" fill="#0d0602" opacity="0.48" filter={lite ? undefined : 'url(#f-blur-2)'} />
       <g filter={lite ? undefined : 'url(#f-shadow-sm)'}>
         {/* Pentaprism Viewfinder Hump */}
@@ -886,8 +890,8 @@ export const DeskLayer = memo(function DeskLayer({ lampOn, radioPlaying, fanSpee
         <ToadFan speed={fanSpeed} lite={lite} />
       </Hotspot>
 
-      {/* 8. MÁY ẢNH PHIM CƠ ZENIT 35MM */}
-      <Hotspot {...hs} id="camera" label="Máy ảnh phim cơ Zenit — Album ảnh phim 35mm" beacon={[324, 774]}>
+      {/* 8. MÁY ẢNH PHIM CƠ ZENIT 35MM (Center desk, super easy to tap) */}
+      <Hotspot {...hs} id="camera" label="Máy ảnh phim cơ Zenit — Album ảnh kỷ niệm" beacon={[608, 720]}>
         <FilmCamera lite={lite} />
       </Hotspot>
 

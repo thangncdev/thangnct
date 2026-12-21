@@ -109,10 +109,10 @@ export const SCENE_ITEMS: Record<SceneHotspotId, SceneItemMeta> = {
   camera: {
     id: 'camera',
     title: 'Máy Ảnh Phim Cơ Zenit 35mm',
-    actionLabel: 'Xem cuộn phim 35mm & bấm chụp',
+    actionLabel: 'Xem album ảnh kỷ niệm & bấm chụp',
     monologue:
-      'Chiếc máy ảnh cơ Zenit vỏ sắt lạnh tay với cuộn phim Kodak 400. Bấm vào để tráng xem mấy khung hình Hà Nội và nghe tiếng màn trập tách giòn.',
-    focus: { x: 20, y: 88, zoom: 2.5 },
+      'Chiếc máy ảnh cơ Zenit đặt ngay giữa bàn — bấm vào để xem lại những bức ảnh kỷ niệm đáng nhớ của mình.',
+    focus: { x: 38, y: 84, zoom: 2.45 },
   },
   newspaper: {
     id: 'newspaper',
