@@ -16,12 +16,13 @@ import {
   CloudRain,
   Moon,
   Sparkles,
+  X,
 } from 'lucide-react'
 import { BaoCapStage, SCENE_ITEMS } from './scene/BaoCapStage'
 import { QUEST_ITEMS, type ModalType, type SceneHotspotId } from './scene/sceneUtils'
 import { BaoCapCloseups } from './components/BaoCapCloseups'
 import { SocialIcon } from './components/SocialIcons'
-import { PROFILE, RADIO_CHANNELS, SOCIAL_LINKS, type RadioChannel } from './data/content'
+import { PROFILE, RADIO_CHANNELS, SOCIAL_LINKS, CAT_LINES, type RadioChannel } from './data/content'
 import { getVietnameseDateInfo } from './lib/lunarCalendar'
 import { useNow, useStableCallback } from './lib/hooks'
 import {
@@ -51,10 +52,13 @@ export default function App() {
   const achievementShownRef = useRef(false)
 
   const [lampOn, setLampOn] = useState(true)
+  const [ceilingLightOn, setCeilingLightOn] = useState(false)
+  const [fanSpeed, setFanSpeed] = useState<0 | 1 | 2 | 3>(0)
+  const [catPetKey, setCatPetKey] = useState(0)
   const [parallax, setParallax] = useState({ x: 0, y: 0 })
 
-  // Real-time clock & Vietnamese lunar calendar
-  const now = useNow(1000)
+  // Real-time clock & Vietnamese lunar calendar (15s cadence avoids re-rendering full SVG DeskLayer every 1s)
+  const now = useNow(15000)
   const dateInfo = useMemo(() => getVietnameseDateInfo(now), [now])
   const [quoteIndex, setQuoteIndex] = useState(() => new Date().getDate() % 8)
 
@@ -63,10 +67,14 @@ export default function App() {
   const [weather, setWeather] = useState<WeatherData>(() => getFallbackWeather(VIETNAM_CITIES[0]))
   const [moodOverride, setMoodOverride] = useState<SceneMood | 'auto'>('auto')
 
-  // Tube Radio & Sound
-  const [radioPlaying, setRadioPlaying] = useState(false)
+  // Tube Radio & Sound (auto-starts on entry; resumes seamlessly on first gesture if browser pauses autoplay)
+  const [radioPlaying, setRadioPlaying] = useState(true)
+  const [audioUnlocked, setAudioUnlocked] = useState(false)
+  const [showGuideTip, setShowGuideTip] = useState(true)
   const [activeChannel, setActiveChannel] = useState<RadioChannel>(RADIO_CHANNELS[0])
   const [rainAudio, setRainAudio] = useState(true)
+  const radioPlayingRef = useRef(true)
+  radioPlayingRef.current = radioPlaying
 
   // Firebase / localStorage synced stats
   const [likes, setLikes] = useState<Record<string, number>>({})
@@ -83,10 +91,19 @@ export default function App() {
   const activeMood: SceneMood = moodOverride === 'auto' ? weather.suggestedMood : moodOverride
   const hoveredMeta = hoveredId ? SCENE_ITEMS[hoveredId] : null
 
-  // Unlock Web Audio cleanly on first user interaction (no intro gate needed)
+  // Auto-start radio immediately on room entry & unlock AudioContext on first gesture if browser suspends it
   useEffect(() => {
+    soundEngine.startRadio(RADIO_CHANNELS[0].chordProfile, true)
+    if (soundEngine.isRunning()) {
+      setAudioUnlocked(true)
+    }
+
     const unlockOnce = () => {
       soundEngine.unlock()
+      if (radioPlayingRef.current) {
+        soundEngine.startRadio(activeChannel.chordProfile, rainAudio)
+      }
+      setAudioUnlocked(true)
       window.removeEventListener('pointerdown', unlockOnce)
       window.removeEventListener('keydown', unlockOnce)
     }
@@ -96,6 +113,7 @@ export default function App() {
       window.removeEventListener('pointerdown', unlockOnce)
       window.removeEventListener('keydown', unlockOnce)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Fetch live weather when city changes
@@ -132,7 +150,7 @@ export default function App() {
 
   // Stop audio on unmount
   useEffect(() => {
-    return () => soundEngine.stopRadio()
+    return () => soundEngine.stopAll()
   }, [])
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -160,6 +178,37 @@ export default function App() {
       return
     }
 
+    if (id === 'wallSwitch') {
+      setCeilingLightOn((v) => {
+        const next = !v
+        soundEngine.playFluorescentSwitch(next)
+        showToast(next ? '⚡ Đã bật đèn tuýp trần phòng 204' : '🌑 Đã tắt đèn tuýp trần', 1800)
+        return next
+      })
+      return
+    }
+
+    if (id === 'fan') {
+      setFanSpeed((prev) => {
+        const next = ((prev + 1) % 4) as 0 | 1 | 2 | 3
+        soundEngine.setFanSpeed(next)
+        const labels = ['Đã tắt quạt con cóc', 'Quạt Điện Cơ · Số 1 (Gió nhẹ)', 'Quạt Điện Cơ · Số 2 (Gió mát)', 'Quạt Điện Cơ · Số 3 (Gió mạnh)']
+        showToast(`🌀 ${labels[next]}`, 2000)
+        return next
+      })
+      return
+    }
+
+    if (id === 'cat') {
+      soundEngine.playCatMeow()
+      setCatPetKey((k) => {
+        const next = k + 1
+        showToast(CAT_LINES[next % CAT_LINES.length], 2800)
+        return next
+      })
+      return
+    }
+
     if (id === 'clock') {
       soundEngine.playClockChime()
       showToast(`🕰️ Đồng hồ quả lắc điểm ${dateInfo.timeString} · ${dateInfo.weekday}`, 2600)
@@ -172,8 +221,10 @@ export default function App() {
     if (id === 'products') {
       soundEngine.playKnob()
       soundEngine.playStatic(0.35)
-    } else if (id === 'about') {
+    } else if (id === 'about' || id === 'bookshelf' || id === 'newspaper') {
       soundEngine.playPageFlip()
+    } else if (id === 'camera') {
+      soundEngine.playShutter()
     } else if (id === 'radio') {
       soundEngine.playTapeClunk()
     } else if (id === 'coffee') {
@@ -195,7 +246,7 @@ export default function App() {
         achievementShownRef.current = true
         window.setTimeout(() => {
           soundEngine.playAchievement()
-          showToast('🏆 Hoàn thành: Bạn đã khám phá trọn vẹn 7/7 món đồ trong phòng 204!', 4800)
+          showToast(`🏆 Hoàn thành: Bạn đã khám phá trọn vẹn ${QUEST_ITEMS.length}/${QUEST_ITEMS.length} món đồ trong phòng 204!`, 4800)
         }, 650)
       }
       return next
@@ -264,7 +315,10 @@ export default function App() {
       <BaoCapStage
         mood={activeMood}
         lampOn={lampOn}
+        ceilingLightOn={ceilingLightOn}
         radioPlaying={radioPlaying}
+        fanSpeed={fanSpeed}
+        catPetKey={catPetKey}
         showHints={showHints}
         activeModal={activeModal}
         discovered={discovered}
@@ -429,7 +483,45 @@ export default function App() {
         </div>
       </motion.header>
 
-      {/* 3. FLOATING GAME TOAST BANNER */}
+      {/* 3. TOP GUIDE NOTICE (Music toggle & room interaction tip) */}
+      <AnimatePresence>
+        {showGuideTip && !activeModal && !gameToast && (
+          <motion.div
+            key="top-guide-tip"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.28 }}
+            className="pointer-events-auto fixed top-14 left-1/2 z-30 flex max-w-[92vw] -translate-x-1/2 items-center gap-2 rounded-full border border-amber-200/25 bg-[#160f0a]/85 px-3.5 py-1.5 text-[11px] text-amber-100/90 shadow-lg backdrop-blur-md sm:top-3.5"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playTapeClunk()
+                handleToggleRadio()
+              }}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-400/20 px-2 py-0.5 font-mono-vn text-[10px] font-bold text-amber-300 transition hover:bg-amber-400/30"
+              title="Bật / tắt nhạc đài"
+            >
+              {radioPlaying ? <Volume2 className="h-3 w-3" /> : <VolumeX className="h-3 w-3" />}
+              <span>{radioPlaying ? (audioUnlocked ? 'Tắt nhạc' : 'Chạm bật nhạc') : 'Bật nhạc'}</span>
+            </button>
+            <span className="truncate">
+              Bấm vào từng món đồ trong phòng để tương tác
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowGuideTip(false)}
+              aria-label="Ẩn chú thích"
+              className="shrink-0 rounded-full p-0.5 text-amber-200/60 transition hover:bg-white/10 hover:text-amber-100"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 4. FLOATING GAME TOAST BANNER */}
       <AnimatePresence>
         {gameToast && (
           <motion.div
@@ -450,7 +542,7 @@ export default function App() {
         <footer className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex items-end justify-between gap-3 p-3 sm:px-5 sm:py-4">
           <div className="mx-auto w-full max-w-2xl">
             <AnimatePresence mode="wait">
-              {hoveredMeta ? (
+              {hoveredMeta && (
                 <motion.div
                   key={hoveredMeta.id}
                   initial={{ opacity: 0, y: 10, scale: 0.98 }}
@@ -493,16 +585,6 @@ export default function App() {
                     </p>
                   </div>
                 </motion.div>
-              ) : (
-                <motion.div
-                  key="idle-tip"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="mx-auto w-fit rounded-full border border-amber-200/20 bg-[#160f0a]/78 px-4 py-1.5 text-center text-[11px] text-amber-100/80 shadow-lg backdrop-blur-md"
-                >
-                  Bấm vào từng món đồ trong phòng để khám phá · <span className="text-amber-300">✦</span> lấp lánh là món chưa mở
-                </motion.div>
               )}
             </AnimatePresence>
           </div>
@@ -529,6 +611,8 @@ export default function App() {
       <BaoCapCloseups
         activeModal={activeModal}
         onClose={handleCloseModal}
+        discoveredCount={discoveredCount}
+        totalQuestCount={QUEST_ITEMS.length}
         likes={likes}
         onLikeProduct={handleLikeProduct}
         radioPlaying={radioPlaying}

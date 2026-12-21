@@ -37,12 +37,13 @@ function Cage({ x, y }: { x: number; y: number }) {
   )
 }
 
-export const OutsideLayer = memo(function OutsideLayer({ mood }: { mood: SceneMood }) {
+export const OutsideLayer = memo(function OutsideLayer({ mood, lite = false }: { mood: SceneMood; lite?: boolean }) {
   const show = (m: SceneMood) => ({ opacity: mood === m ? 1 : 0 })
   const celestialStyle = (active: boolean, inactiveShiftY: number) => ({
     opacity: active ? 1 : 0,
     transform: active ? 'translateY(0px)' : `translateY(${inactiveShiftY}px)`,
   })
+  const rainDrops = lite ? RAIN.filter((_, i) => i % 2 === 0) : RAIN
 
   return (
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="scene-svg" aria-hidden="true">
@@ -107,14 +108,14 @@ export const OutsideLayer = memo(function OutsideLayer({ mood }: { mood: SceneMo
           <circle cx="560" cy="392" r="158" fill="url(#g-sun-halo)" />
           <circle cx="560" cy="392" r="38" fill="#ffe3a2" />
           <circle cx="560" cy="392" r="28" fill="#fff3cc" opacity="0.65" />
-          <g className="cloud-drift-slow" opacity="0.84">
-            <ellipse cx="330" cy="148" rx="115" ry="12" fill="#e88f74" filter="url(#f-blur-4)" />
+          <g className="cloud-drift-slow" opacity="0.82">
+            <ellipse cx="330" cy="148" rx="115" ry="12" fill="#e88f74" opacity="0.58" />
             <ellipse cx="350" cy="144" rx="70" ry="7" fill="#ffd2a6" opacity="0.65" />
-            <ellipse cx="520" cy="198" rx="150" ry="10" fill="#f2a477" filter="url(#f-blur-4)" />
+            <ellipse cx="520" cy="198" rx="150" ry="10" fill="#f2a477" opacity="0.55" />
             <ellipse cx="540" cy="194" rx="85" ry="5" fill="#ffe0ad" opacity="0.6" />
           </g>
-          <g className="cloud-drift" opacity="0.72">
-            <ellipse cx="420" cy="248" rx="108" ry="8" fill="#f6b98a" filter="url(#f-blur-4)" />
+          <g className="cloud-drift" opacity="0.68">
+            <ellipse cx="420" cy="248" rx="108" ry="8" fill="#f6b98a" opacity="0.55" />
           </g>
           {/* birds */}
           <g stroke="#3b2a33" strokeWidth="1.6" fill="none" strokeLinecap="round">
@@ -166,20 +167,20 @@ export const OutsideLayer = memo(function OutsideLayer({ mood }: { mood: SceneMo
             <circle cx="510" cy="88" r="2.2" fill="#ffffff" />
           </g>
           {/* Wispy moonlit night clouds */}
-          <g className="cloud-drift-slow" opacity="0.28">
-            <ellipse cx="360" cy="184" rx="95" ry="14" fill="#6d82b8" filter="url(#f-blur-8)" />
-            <ellipse cx="620" cy="166" rx="80" ry="11" fill="#8299cf" filter="url(#f-blur-8)" />
+          <g className="cloud-drift-slow" opacity="0.22">
+            <ellipse cx="360" cy="184" rx="95" ry="14" fill="#6d82b8" />
+            <ellipse cx="620" cy="166" rx="80" ry="11" fill="#8299cf" />
           </g>
         </g>
 
-        {/* RAIN: Multi-layered Drifting Storm Clouds */}
-        <g className="fade" style={show('rain')} filter="url(#f-blur-8)">
+        {/* RAIN: Multi-layered Drifting Storm Clouds (no blur filter on animated nodes) */}
+        <g className="fade" style={show('rain')}>
           <g className="cloud-drift-slow">
-            <ellipse cx="300" cy="112" rx="165" ry="56" fill="#47535e" opacity="0.86" />
-            <ellipse cx="565" cy="96" rx="205" ry="64" fill="#54606b" opacity="0.84" />
+            <ellipse cx="300" cy="112" rx="165" ry="56" fill="#47535e" opacity="0.66" />
+            <ellipse cx="565" cy="96" rx="205" ry="64" fill="#54606b" opacity="0.64" />
           </g>
           <g className="cloud-drift">
-            <ellipse cx="445" cy="166" rx="185" ry="38" fill="#68747d" opacity="0.68" />
+            <ellipse cx="445" cy="166" rx="185" ry="38" fill="#68747d" opacity="0.48" />
           </g>
         </g>
 
@@ -340,7 +341,7 @@ export const OutsideLayer = memo(function OutsideLayer({ mood }: { mood: SceneMo
           <rect x="200" y="40" width="560" height="500" fill="url(#g-rain-mist)" />
           <g className="rain-fall">
             {[0, -520].map((offset) =>
-              RAIN.map((d, i) => (
+              rainDrops.map((d, i) => (
                 <line
                   key={`${offset}-${i}`}
                   x1={d.x}

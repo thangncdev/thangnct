@@ -277,3 +277,135 @@ export const CALENDAR_QUOTES: string[] = [
   'Một góc bàn gọn gàng, một ly trà nóng, một ý tưởng đủ khiến tim đập nhanh.',
   'Sự tinh tế nằm ở những chi tiết nhỏ mà người dùng không nói ra nhưng cảm nhận được.',
 ]
+
+export interface ShelfBook {
+  id: string
+  title: string
+  author: string
+  spineColor: string
+  note: string
+  status: 'Đã đọc' | 'Đang đọc' | 'Gối đầu giường'
+}
+
+export const SHELF_BOOKS: ShelfBook[] = [
+  {
+    id: 'ddia',
+    title: 'Designing Data-Intensive Applications',
+    author: 'Martin Kleppmann',
+    spineColor: '#8f2920',
+    note: 'Cuốn sách gối đầu giường về hệ thống phân tán, lưu trữ và tư duy kiến trúc phần mềm bền vững.',
+    status: 'Đang đọc',
+  },
+  {
+    id: 'design-everyday',
+    title: 'The Design of Everyday Things',
+    author: 'Don Norman',
+    spineColor: '#2c5947',
+    note: 'Nhắc mình nhớ rằng một chiếc công tắc đèn hay núm vặn tốt là thứ nhìn vào biết dùng ngay không cần hướng dẫn.',
+    status: 'Gối đầu giường',
+  },
+  {
+    id: 'hanoi-36',
+    title: 'Hà Nội băm sáu phố phường',
+    author: 'Thạch Lam',
+    spineColor: '#284673',
+    note: 'Đọc những buổi chiều mưa để giữ lại chút nhịp chậm và hương vị Hà Nội cũ trong từng sản phẩm.',
+    status: 'Đã đọc',
+  },
+  {
+    id: 'creative-selection',
+    title: 'Creative Selection',
+    author: 'Ken Kocienda',
+    spineColor: '#9c5a23',
+    note: 'Câu chuyện làm prototype liên tục và tinh chỉnh từng mili-giây cảm giác tương tác.',
+    status: 'Đã đọc',
+  },
+]
+
+export interface FilmPhoto {
+  id: string
+  frameNo: string
+  title: string
+  caption: string
+  filmStock: string
+  palette: [string, string, string]
+  scene: 'ho-guom' | 'tap-the' | 'pho-co' | 'ban-den'
+}
+
+export const FILM_PHOTOS: FilmPhoto[] = [
+  {
+    id: 'f1',
+    frameNo: 'EXP 01A',
+    title: 'Hồ Gươm sáng sương',
+    caption: '6 giờ sáng quanh bờ hồ, mặt nước phẳng lặng trước khi phố bắt đầu đông.',
+    filmStock: 'KODAK GOLD 200',
+    palette: ['#d8c49e', '#8fa39b', '#3d4f49'],
+    scene: 'ho-guom',
+  },
+  {
+    id: 'f2',
+    frameNo: 'EXP 07A',
+    title: 'Khu tập thể chiều mưa',
+    caption: 'Cầu thang cũ, dây phơi và ánh đèn vàng hắt ra từ ô cửa chớp xanh.',
+    filmStock: 'FUJI SUPERIA 400',
+    palette: ['#9ea9ad', '#5e6b70', '#2b3236'],
+    scene: 'tap-the',
+  },
+  {
+    id: 'f3',
+    frameNo: 'EXP 14A',
+    title: 'Mái ngói phố cổ hoàng hôn',
+    caption: 'Nắng cuối ngày nhuộm cam cả dãy tường vôi và giàn hoa giấy.',
+    filmStock: 'KODAK PORTRA 400',
+    palette: ['#f2ba77', '#c96f55', '#4a2e2c'],
+    scene: 'pho-co',
+  },
+  {
+    id: 'f4',
+    frameNo: 'EXP 22A',
+    title: 'Góc bàn 2 giờ sáng',
+    caption: 'Chỉ còn đèn chụp sắt xanh, chén trà ấm và tiếng đài nhỏ li ti.',
+    filmStock: 'ILFORD HP5 400',
+    palette: ['#cfc9bc', '#6e6a62', '#1f1e1b'],
+    scene: 'ban-den',
+  },
+]
+
+export interface NewspaperItem {
+  id: string
+  tag: string
+  headline: string
+  date: string
+  body: string
+}
+
+export const NEWSPAPER_NOTES: NewspaperItem[] = [
+  {
+    id: 'n1',
+    tag: 'TIN MỚI',
+    headline: 'Phòng 204 mở cửa tự do, thêm quạt con cóc & mèo mướp',
+    date: '21/12/2026',
+    body: 'Khách ghé thăm nay vào thẳng phòng không cần qua cổng chờ, có thể bật quạt Điện Cơ, vuốt ve mèo ngủ bên bậu cửa sổ và bật tắt đèn tuýp trần.',
+  },
+  {
+    id: 'n2',
+    tag: 'KHÍ TƯỢNG',
+    headline: 'Nối trạm thời tiết trực tiếp Hà Nội & TP. Hồ Chí Minh',
+    date: '21/12/2026',
+    body: 'Khung cửa sổ tự đổi sáng – chiều – mưa – đêm theo giờ thật, kèm dự báo nhiệt độ cao/thấp nhất và 5 ngày tới.',
+  },
+  {
+    id: 'n3',
+    tag: 'KỸ THUẬT',
+    headline: 'Tối ưu đồ họa nhẹ mượt cho điện thoại',
+    date: '21/12/2026',
+    body: 'Tự động giảm tải bộ lọc nặng trên màn hình cảm ứng để kéo vuốt ngang mượt mà, giữ trọn chất màu hoài cổ.',
+  },
+]
+
+export const CAT_LINES: string[] = [
+  '🐱 Mướp: “Meo~ Đừng tắt đèn bàn nhé, chỗ này đang ấm lắm...”',
+  '🐱 Mướp dụi đầu vào tay bạn rồi lại cuộn tròn ngủ tiếp.',
+  '🐱 Mướp kêu rừ rừ khe khẽ bên chậu cây trên bậu cửa sổ.',
+  '🐱 Mướp hé mắt nhìn ra cây bàng ngoài sân: “Hôm nay trời đẹp đấy!”',
+]

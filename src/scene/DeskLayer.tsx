@@ -4,25 +4,27 @@ import { Hotspot, type HotspotHandlers } from './Hotspot'
 interface DeskLayerProps extends HotspotHandlers {
   lampOn: boolean
   radioPlaying: boolean
+  fanSpeed: 0 | 1 | 2 | 3
   timeString: string
+  lite?: boolean
 }
 
 /* ------------------------------------------------------------------ */
 /* Wooden Tube Radio (Đài bán dẫn / Đài đèn gỗ cổ)                     */
 /* ------------------------------------------------------------------ */
-function TubeRadio({ playing }: { playing: boolean }) {
+function TubeRadio({ playing, lite }: { playing: boolean; lite: boolean }) {
   return (
     <g>
       {/* Contact shadow on desk */}
-      <ellipse cx="195" cy="696" rx="158" ry="18" fill="#0d0602" opacity="0.58" filter="url(#f-blur-4)" />
+      <ellipse cx="195" cy="696" rx="158" ry="18" fill="#0d0602" opacity="0.5" filter={lite ? undefined : 'url(#f-blur-4)'} />
       {/* Feet */}
       <rect x="70" y="684" width="26" height="10" rx="2" fill="#2a1609" />
       <rect x="294" y="684" width="26" height="10" rx="2" fill="#2a1609" />
 
       {/* Main Honey-Wood Cabinet */}
-      <g filter="url(#f-shadow)">
+      <g filter={lite ? undefined : 'url(#f-shadow)'}>
         <rect x="52" y="504" width="286" height="184" rx="14" fill="url(#g-honey)" stroke="#3e210e" strokeWidth="2.5" />
-        <rect x="52" y="504" width="286" height="184" rx="14" fill="#000" filter="url(#f-wood)" opacity="0.45" />
+        {!lite && <rect x="52" y="504" width="286" height="184" rx="14" fill="#000" filter="url(#f-wood)" opacity="0.45" />}
       </g>
       {/* Top specular wood bevel */}
       <path d="M66,506 H324" stroke="#f2c98c" strokeWidth="2" opacity="0.45" />
@@ -123,14 +125,14 @@ function TubeRadio({ playing }: { playing: boolean }) {
 /* ------------------------------------------------------------------ */
 /* Black & White Tube TV (Tivi đen trắng Neptune / Viettronics)        */
 /* ------------------------------------------------------------------ */
-function TubeTV({ timeString }: { timeString: string }) {
+function TubeTV({ timeString, lite }: { timeString: string; lite: boolean }) {
   return (
     <g>
       {/* Lace Doily underneath TV */}
       <ellipse cx="554" cy="652" rx="190" ry="26" fill="#ebe3cf" stroke="#c8bda5" strokeWidth="1.5" opacity="0.92" />
       <ellipse cx="554" cy="652" rx="182" ry="22" fill="url(#p-lace)" opacity="0.8" />
       {/* Contact Shadow */}
-      <ellipse cx="554" cy="648" rx="164" ry="18" fill="#0d0602" opacity="0.58" filter="url(#f-blur-4)" />
+      <ellipse cx="554" cy="648" rx="164" ry="18" fill="#0d0602" opacity="0.5" filter={lite ? undefined : 'url(#f-blur-4)'} />
 
       {/* Rabbit-Ear V-Antennas */}
       <g>
@@ -146,9 +148,9 @@ function TubeTV({ timeString }: { timeString: string }) {
       <path d="M674,634 L692,634 L696,652 L680,652 Z" fill="#2e180c" />
 
       {/* Main Walnut Wooden TV Cabinet */}
-      <g filter="url(#f-shadow)">
+      <g filter={lite ? undefined : 'url(#f-shadow)'}>
         <rect x="394" y="346" width="320" height="292" rx="16" fill="url(#g-walnut)" stroke="#261308" strokeWidth="2.5" />
-        <rect x="394" y="346" width="320" height="292" rx="16" fill="#000" filter="url(#f-wood)" opacity="0.55" />
+        {!lite && <rect x="394" y="346" width="320" height="292" rx="16" fill="#000" filter="url(#f-wood)" opacity="0.55" />}
       </g>
       <path d="M410,348 H698" stroke="#be8857" strokeWidth="2" opacity="0.35" />
 
@@ -227,14 +229,14 @@ function TubeTV({ timeString }: { timeString: string }) {
 /* ------------------------------------------------------------------ */
 /* Phích Rạng Đông & Bộ Ấm Chén Trà (Coffee / Tea & Guestbook)         */
 /* ------------------------------------------------------------------ */
-function PhichAndTea() {
+function PhichAndTea({ lite }: { lite: boolean }) {
   return (
     <g>
       {/* Phích Rạng Đông Shadow */}
-      <ellipse cx="818" cy="706" rx="34" ry="9" fill="#0d0602" opacity="0.52" filter="url(#f-blur-2)" />
+      <ellipse cx="818" cy="706" rx="34" ry="9" fill="#0d0602" opacity="0.45" filter={lite ? undefined : 'url(#f-blur-2)'} />
 
       {/* Phích Nước Rạng Đông */}
-      <g filter="url(#f-shadow-sm)">
+      <g filter={lite ? undefined : 'url(#f-shadow-sm)'}>
         {/* Handle */}
         <path
           d="M844,532 C868,536 868,618 844,628"
@@ -314,7 +316,7 @@ function PhichAndTea() {
       </g>
 
       {/* Brushed Aluminum Tea Tray (Khay nhôm) */}
-      <ellipse cx="944" cy="708" rx="88" ry="22" fill="#0d0602" opacity="0.48" filter="url(#f-blur-4)" />
+      <ellipse cx="944" cy="708" rx="88" ry="22" fill="#0d0602" opacity="0.42" filter={lite ? undefined : 'url(#f-blur-4)'} />
       <ellipse cx="944" cy="702" rx="86" ry="20" fill="url(#g-tray)" stroke="#6c7278" strokeWidth="2" />
       <ellipse cx="944" cy="702" rx="76" ry="15" fill="none" stroke="#f5f7f8" strokeWidth="1" opacity="0.7" />
 
@@ -367,11 +369,11 @@ function PhichAndTea() {
 /* ------------------------------------------------------------------ */
 /* Open Notebook, Cửu Long Inkwell & Kim Tinh Fountain Pen (About Me)  */
 /* ------------------------------------------------------------------ */
-function NotebookAndInk() {
+function NotebookAndInk({ lite }: { lite: boolean }) {
   return (
     <g>
       {/* Notebook Contact Shadow */}
-      <path d="M748,744 L1068,732 L1096,866 L724,880 Z" fill="#0d0602" opacity="0.52" filter="url(#f-blur-4)" />
+      <path d="M748,744 L1068,732 L1096,866 L724,880 Z" fill="#0d0602" opacity="0.42" filter={lite ? undefined : 'url(#f-blur-4)'} />
 
       {/* Open Hardcover Notebook in 2.5D Perspective */}
       <g transform="rotate(-3 905 805)">
@@ -441,13 +443,13 @@ function NotebookAndInk() {
 /* ------------------------------------------------------------------ */
 /* Black Bakelite Rotary Telephone (Điện thoại quay số — Contact)      */
 /* ------------------------------------------------------------------ */
-function RotaryPhone() {
+function RotaryPhone({ lite }: { lite: boolean }) {
   const cx = 1236
   const cy = 746
   return (
     <g>
       {/* Contact Shadow */}
-      <ellipse cx="1238" cy="816" rx="116" ry="22" fill="#0b0502" opacity="0.62" filter="url(#f-blur-4)" />
+      <ellipse cx="1238" cy="816" rx="116" ry="22" fill="#0b0502" opacity="0.52" filter={lite ? undefined : 'url(#f-blur-4)'} />
 
       {/* Coiled Phone Cord */}
       <path
@@ -466,7 +468,7 @@ function RotaryPhone() {
       />
 
       {/* Sculpted Bakelite Base */}
-      <g filter="url(#f-shadow)">
+      <g filter={lite ? undefined : 'url(#f-shadow)'}>
         <path
           d="M1160,688 L1312,688 L1344,798 Q1346,812 1330,814 L1142,814 Q1126,812 1128,798 Z"
           fill="url(#g-bakelite)"
@@ -485,7 +487,7 @@ function RotaryPhone() {
       <rect x="1278" y="668" width="12" height="24" rx="3" fill="url(#g-gold)" />
 
       {/* Iconic Curved Bakelite Handset resting on top */}
-      <g filter="url(#f-shadow-sm)">
+      <g filter={lite ? undefined : 'url(#f-shadow-sm)'}>
         <path
           d="M1120,664 C1120,628 1352,628 1352,664 L1352,676 C1352,692 1304,694 1296,676 C1288,660 1184,660 1176,676 C1168,694 1120,692 1120,676 Z"
           fill="url(#g-bakelite)"
@@ -548,11 +550,11 @@ function RotaryPhone() {
 /* ------------------------------------------------------------------ */
 /* Green Enamel Gooseneck Desk Lamp (Đèn bàn chụp sắt tráng men xanh)  */
 /* ------------------------------------------------------------------ */
-function EnamelLamp({ lampOn }: { lampOn: boolean }) {
+function EnamelLamp({ lampOn, lite }: { lampOn: boolean; lite: boolean }) {
   return (
     <g>
       {/* Base Shadow */}
-      <ellipse cx="1474" cy="756" rx="68" ry="18" fill="#0d0602" opacity="0.56" filter="url(#f-blur-4)" />
+      <ellipse cx="1474" cy="756" rx="68" ry="18" fill="#0d0602" opacity="0.48" filter={lite ? undefined : 'url(#f-blur-4)'} />
 
       {/* Heavy Enamel Base */}
       <ellipse cx="1474" cy="748" rx="60" ry="16" fill="#143825" stroke="#0b2015" strokeWidth="2" />
@@ -578,7 +580,7 @@ function EnamelLamp({ lampOn }: { lampOn: boolean }) {
       />
 
       {/* Iconic Green Enamel Shade (Chụp sắt tráng men) */}
-      <g filter="url(#f-shadow-sm)">
+      <g filter={lite ? undefined : 'url(#f-shadow-sm)'}>
         <path
           d="M1324,504 C1338,440 1390,420 1438,446 L1472,512 C1430,524 1362,520 1324,504 Z"
           fill="url(#g-enamel)"
@@ -605,15 +607,163 @@ function EnamelLamp({ lampOn }: { lampOn: boolean }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Quạt Con Cóc Điện Cơ (Classic Vietnamese Vintage Desk Fan)          */
+/* ------------------------------------------------------------------ */
+function ToadFan({ speed, lite }: { speed: 0 | 1 | 2 | 3; lite: boolean }) {
+  const cx = 166
+  const cy = 780
+  const spinClass = speed === 1 ? 'fan-spin-1' : speed === 2 ? 'fan-spin-2' : speed === 3 ? 'fan-spin-3' : undefined
 
-export const DeskLayer = memo(function DeskLayer({ lampOn, radioPlaying, timeString, ...hs }: DeskLayerProps) {
+  return (
+    <g>
+      {/* Contact shadow */}
+      <ellipse cx={cx} cy="856" rx="54" ry="13" fill="#0d0602" opacity="0.5" filter={lite ? undefined : 'url(#f-blur-4)'} />
+
+      {/* Heavy Teal-Green Cast Metal Base */}
+      <g filter={lite ? undefined : 'url(#f-shadow-sm)'}>
+        <ellipse cx={cx} cy="850" rx="46" ry="12" fill="#1b4d44" stroke="#0d2924" strokeWidth="1.8" />
+        <path d="M126,848 Q166,824 206,848 Z" fill="#2c7366" stroke="#0f332d" strokeWidth="1.6" />
+        {/* Neck */}
+        <rect x="159" y="814" width="14" height="24" rx="4" fill="#1e544b" stroke="#0d2924" strokeWidth="1.2" />
+        {/* 3 Speed Push-Buttons on Base */}
+        {[1, 2, 3].map((s) => (
+          <rect
+            key={s}
+            x={145 + (s - 1) * 16}
+            y={speed === s ? 842 : 840}
+            width="10"
+            height="6"
+            rx="1.5"
+            fill={speed === s ? '#f0b840' : '#ece4cf'}
+            stroke="#2a241b"
+            strokeWidth="0.9"
+          />
+        ))}
+      </g>
+
+      {/* Rear Guard Ring */}
+      <circle cx={cx} cy={cy} r="54" fill="#142925" opacity="0.22" />
+
+      {/* Spinning 3-Blade Cream-Yellow Propeller */}
+      <g className={spinClass} style={{ transformOrigin: `${cx}px ${cy}px` }}>
+        {[0, 120, 240].map((deg) => (
+          <path
+            key={deg}
+            d={`M${cx},${cy} C${cx - 14},${cy - 18} ${cx - 18},${cy - 44} ${cx + 2},${cy - 46} C${cx + 20},${cy - 48} ${cx + 16},${cy - 18} ${cx},${cy} Z`}
+            fill="#e6cfa0"
+            stroke="#947b4e"
+            strokeWidth="1.2"
+            opacity={speed >= 2 ? 0.72 : 0.94}
+            transform={`rotate(${deg} ${cx} ${cy})`}
+          />
+        ))}
+        <circle cx={cx} cy={cy} r="10" fill="#2b6e62" stroke="#102e28" strokeWidth="1.5" />
+        <circle cx={cx} cy={cy} r="4.5" fill="#e6c46a" />
+      </g>
+
+      {/* Front Metal Wire Cage */}
+      <g fill="none" stroke="#85aba3" strokeWidth="1.35" opacity="0.88">
+        <circle cx={cx} cy={cy} r="54" stroke="#3c7368" strokeWidth="2.6" />
+        <circle cx={cx} cy={cy} r="36" />
+        <circle cx={cx} cy={cy} r="18" />
+        {[0, 45, 90, 135].map((deg) => (
+          <line
+            key={deg}
+            x1={cx - 54}
+            y1={cy}
+            x2={cx + 54}
+            y2={cy}
+            transform={`rotate(${deg} ${cx} ${cy})`}
+            strokeWidth="1"
+            opacity="0.72"
+          />
+        ))}
+      </g>
+      {/* Center Emblem */}
+      <circle cx={cx} cy={cy} r="8" fill="#1f4d45" stroke="#d9b45a" strokeWidth="1.2" />
+      <text x={cx} y={cy + 2.5} textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="5.5" fill="#fae29c">
+        ĐC
+      </text>
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Vintage 35mm Film SLR Camera (Máy ảnh phim cơ Zenit-E)              */
+/* ------------------------------------------------------------------ */
+function FilmCamera({ lite }: { lite: boolean }) {
+  return (
+    <g transform="translate(274 784) rotate(5)">
+      <ellipse cx="46" cy="56" rx="48" ry="11" fill="#0d0602" opacity="0.48" filter={lite ? undefined : 'url(#f-blur-2)'} />
+      <g filter={lite ? undefined : 'url(#f-shadow-sm)'}>
+        {/* Pentaprism Viewfinder Hump */}
+        <path d="M26,12 L34,0 H58 L66,12 Z" fill="url(#g-chrome)" stroke="#3d4042" strokeWidth="1.2" />
+        {/* Rewind Crank & Shutter Button */}
+        <rect x="8" y="6" width="12" height="6" rx="1.5" fill="url(#g-chrome)" stroke="#3d4042" strokeWidth="1" />
+        <rect x="72" y="7" width="8" height="5" rx="1.5" fill="#d94538" stroke="#4a1612" strokeWidth="0.9" />
+        {/* Top Silver Chrome Plate */}
+        <rect x="2" y="11" width="88" height="14" rx="3" fill="url(#g-chrome)" stroke="#3d4042" strokeWidth="1.3" />
+        {/* Black Leatherette Body */}
+        <rect x="2" y="23" width="88" height="33" rx="3" fill="#1c1b1a" stroke="#080808" strokeWidth="1.4" />
+        {/* Bottom Chrome Trim */}
+        <rect x="2" y="52" width="88" height="4" rx="1.5" fill="url(#g-chrome)" />
+        {/* Viewfinder & Brand */}
+        <rect x="12" y="14" width="11" height="7" rx="1" fill="#1a242b" stroke="#52585e" strokeWidth="0.8" />
+        <text x="46" y="10" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="6" fontWeight="700" fill="#1d1f21">
+          ZENIT
+        </text>
+        {/* Multi-Ringed 50mm Glass Lens */}
+        <circle cx="48" cy="39" r="19" fill="#2c2e30" stroke="url(#g-chrome)" strokeWidth="2.4" />
+        <circle cx="48" cy="39" r="14" fill="#121417" stroke="#5e646b" strokeWidth="1.2" />
+        <circle cx="48" cy="39" r="9.5" fill="#182b3a" stroke="#2d4c63" strokeWidth="1" />
+        {/* Lens Glass Coating Reflections */}
+        <ellipse cx="44" cy="35" rx="4" ry="2.2" fill="#89d6ff" opacity="0.5" transform="rotate(-25 44 35)" />
+        <circle cx="52" cy="43" r="1.8" fill="#ffd98a" opacity="0.55" />
+      </g>
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Folded Vintage Vietnamese Newspaper (Báo giấy gấp · Tin vắn P.204)  */
+/* ------------------------------------------------------------------ */
+function FoldedNewspaper({ lite }: { lite: boolean }) {
+  return (
+    <g transform="translate(396 766) rotate(-7)">
+      <path d="M6,10 L106,6 L116,90 L2,94 Z" fill="#0d0602" opacity="0.4" filter={lite ? undefined : 'url(#f-blur-2)'} />
+      {/* Back folded sheet */}
+      <path d="M4,6 L102,2 L112,86 L0,90 Z" fill="#dfd0ad" stroke="#8a7757" strokeWidth="1.1" />
+      {/* Top front newsprint sheet */}
+      <path d="M8,10 L104,7 L110,82 L4,85 Z" fill="#f3e6c8" stroke="#96815e" strokeWidth="1.2" />
+      {/* Red Newspaper Masthead */}
+      <rect x="14" y="15" width="84" height="11" fill="#b3261e" />
+      <text x="56" y="23" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="7.5" fontWeight="700" fill="#fff3d6" letterSpacing="1.4">
+        TIN VẮN P.204
+      </text>
+      {/* Headline & columns */}
+      <line x1="14" y1="32" x2="96" y2="31" stroke="#2b1e15" strokeWidth="2.2" />
+      <rect x="14" y="38" width="38" height="24" fill="#b8a27a" stroke="#7d6949" strokeWidth="0.8" />
+      <path d="M18,58 L28,46 L36,54 L42,48 L49,58 Z" fill="#5e4a30" opacity="0.65" />
+      {[0, 1, 2, 3, 4].map((i) => (
+        <line key={i} x1="58" y1={40 + i * 5.5} x2={96 - (i % 2) * 8} y2={39.5 + i * 5.5} stroke="#4f3e2e" strokeWidth="1.2" opacity="0.7" />
+      ))}
+      {[0, 1, 2].map((i) => (
+        <line key={`b${i}`} x1="14" y1={68 + i * 5} x2={92 - i * 10} y2={67.5 + i * 5} stroke="#4f3e2e" strokeWidth="1.1" opacity="0.65" />
+      ))}
+    </g>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+
+export const DeskLayer = memo(function DeskLayer({ lampOn, radioPlaying, fanSpeed, timeString, lite = false, ...hs }: DeskLayerProps) {
   return (
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="scene-svg">
       {/* WOODEN STUDY DESK SURFACE */}
       <g>
         {/* Top plane in subtle perspective */}
         <polygon points="-240,626 1840,626 1920,910 -320,910" fill="url(#g-desk)" />
-        <polygon points="-240,626 1840,626 1920,910 -320,910" fill="#000" filter="url(#f-wood)" opacity="0.52" />
+        {!lite && <polygon points="-240,626 1840,626 1920,910 -320,910" fill="#000" filter="url(#f-wood)" opacity="0.52" />}
         {/* Plank seams */}
         <line x1="-240" y1="692" x2="1840" y2="692" stroke="#1f1006" strokeWidth="1.5" opacity="0.4" />
         <line x1="-240" y1="772" x2="1840" y2="772" stroke="#1f1006" strokeWidth="1.5" opacity="0.38" />
@@ -684,35 +834,50 @@ export const DeskLayer = memo(function DeskLayer({ lampOn, radioPlaying, timeStr
       {/* 1. WOODEN TUBE RADIO (shifted slightly right for 16:10 safe-zone) */}
       <Hotspot {...hs} id="radio" label="Đài bán dẫn gỗ — Nhạc Lofi & mục Now" beacon={[228, 514]}>
         <g transform="translate(32 0)">
-          <TubeRadio playing={radioPlaying} />
+          <TubeRadio playing={radioPlaying} lite={lite} />
         </g>
       </Hotspot>
 
       {/* 2. BLACK & WHITE TUBE TV (PRODUCTS) */}
       <Hotspot {...hs} id="products" label="Tivi đen trắng — Kho sản phẩm" beacon={[534, 386]}>
-        <TubeTV timeString={timeString} />
+        <TubeTV timeString={timeString} lite={lite} />
       </Hotspot>
 
       {/* 3. PHÍCH RẠNG ĐÔNG & BỘ ẤM CHÉN TRÀ */}
       <Hotspot {...hs} id="coffee" label="Phích Rạng Đông & bộ trà — Chạm chén & Lưu bút" beacon={[818, 492]}>
-        <PhichAndTea />
+        <PhichAndTea lite={lite} />
       </Hotspot>
 
       {/* 4. OPEN NOTEBOOK & INKWELL (ABOUT ME) */}
       <Hotspot {...hs} id="about" label="Sổ tay & lọ mực Cửu Long — Giới thiệu bản thân" beacon={[904, 756]}>
-        <NotebookAndInk />
+        <NotebookAndInk lite={lite} />
       </Hotspot>
 
       {/* 5. BLACK BAKELITE ROTARY PHONE (CONTACT & SOCIALS) */}
       <Hotspot {...hs} id="contact" label="Điện thoại quay số — Liên hệ & Mạng xã hội" beacon={[1236, 650]}>
-        <RotaryPhone />
+        <RotaryPhone lite={lite} />
       </Hotspot>
 
       {/* 6. GREEN ENAMEL DESK LAMP (shifted slightly left for 16:10 safe-zone) */}
       <Hotspot {...hs} id="lamp" label={lampOn ? 'Đèn bàn tráng men — Bấm để tắt' : 'Đèn bàn tráng men — Bấm để bật'}>
         <g transform="translate(-14 0)">
-          <EnamelLamp lampOn={lampOn} />
+          <EnamelLamp lampOn={lampOn} lite={lite} />
         </g>
+      </Hotspot>
+
+      {/* 7. QUẠT CON CÓC ĐIỆN CƠ (3-SPEED VINTAGE DESK FAN) */}
+      <Hotspot {...hs} id="fan" label={`Quạt con cóc Điện Cơ — Tốc độ ${fanSpeed}/3`}>
+        <ToadFan speed={fanSpeed} lite={lite} />
+      </Hotspot>
+
+      {/* 8. MÁY ẢNH PHIM CƠ ZENIT 35MM */}
+      <Hotspot {...hs} id="camera" label="Máy ảnh phim cơ Zenit — Album ảnh phim 35mm" beacon={[324, 774]}>
+        <FilmCamera lite={lite} />
+      </Hotspot>
+
+      {/* 9. TỜ BÁO GIẤY GẤP (TIN VẮN PHÒNG 204) */}
+      <Hotspot {...hs} id="newspaper" label="Báo giấy gấp — Tin vắn & Cập nhật phòng 204" beacon={[450, 762]}>
+        <FoldedNewspaper lite={lite} />
       </Hotspot>
     </svg>
   )

@@ -1,10 +1,34 @@
 import type { CSSProperties } from 'react'
 import type { SceneMood } from '../lib/weather'
 
-export type ModalType = 'products' | 'about' | 'radio' | 'calendar' | 'weather' | 'contact' | 'coffee'
-export type SceneHotspotId = ModalType | 'lamp' | 'clock'
+export type ModalType =
+  | 'products'
+  | 'about'
+  | 'radio'
+  | 'calendar'
+  | 'weather'
+  | 'contact'
+  | 'coffee'
+  | 'bookshelf'
+  | 'certificate'
+  | 'camera'
+  | 'newspaper'
 
-export const QUEST_ITEMS: ModalType[] = ['products', 'about', 'radio', 'calendar', 'weather', 'contact', 'coffee']
+export type SceneHotspotId = ModalType | 'lamp' | 'clock' | 'cat' | 'fan' | 'wallSwitch'
+
+export const QUEST_ITEMS: ModalType[] = [
+  'products',
+  'about',
+  'radio',
+  'calendar',
+  'weather',
+  'contact',
+  'coffee',
+  'bookshelf',
+  'certificate',
+  'camera',
+  'newspaper',
+]
 
 /** Colour palette per time-of-day, exposed as CSS variables to every SVG layer. */
 const PALETTES: Record<SceneMood, Record<string, string>> = {

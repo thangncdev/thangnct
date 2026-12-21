@@ -28,6 +28,8 @@ class RetroSoundEngine {
   private master: GainNode | null = null
   private rainNode: AudioBufferSourceNode | null = null
   private rainGain: GainNode | null = null
+  private fanNode: AudioBufferSourceNode | null = null
+  private fanGain: GainNode | null = null
   private lofiTimer: number | null = null
   private chordIndex = 0
   private radioOn = false
@@ -98,7 +100,12 @@ class RetroSoundEngine {
   }
 
   unlock() {
-    this.ensure()
+    const ctx = this.ensure()
+    return ctx?.state === 'running'
+  }
+
+  isRunning() {
+    return this.ctx?.state === 'running'
   }
 
   playHoverTick() {
@@ -402,6 +409,112 @@ class RetroSoundEngine {
       this.lofiTimer = null
     }
     this.stopRain()
+  }
+
+  playCatMeow() {
+    const ctx = this.ensure()
+    if (!ctx || !this.master) return
+    const t = ctx.currentTime
+    // Soft melodic meow glide
+    const o = ctx.createOscillator()
+    const g = ctx.createGain()
+    o.type = 'triangle'
+    o.frequency.setValueAtTime(520, t)
+    o.frequency.exponentialRampToValueAtTime(790, t + 0.14)
+    o.frequency.exponentialRampToValueAtTime(460, t + 0.36)
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.linearRampToValueAtTime(0.14, t + 0.05)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.38)
+    o.connect(g)
+    g.connect(this.master)
+    o.start(t)
+    o.stop(t + 0.4)
+  }
+
+  playShutter() {
+    const ctx = this.ensure()
+    if (!ctx) return
+    const t = ctx.currentTime
+    // Mechanical SLR mirror slap + shutter snap
+    this.burst(t, 0.03, 0.42, 'highpass', 1800)
+    this.tone(420, t, 0.025, 0.14, 'square', 130)
+    this.burst(t + 0.055, 0.045, 0.36, 'bandpass', 2400, 1.8)
+  }
+
+  playFluorescentSwitch(on: boolean) {
+    const ctx = this.ensure()
+    if (!ctx) return
+    const t = ctx.currentTime
+    this.burst(t, 0.022, 0.45, 'highpass', 2600)
+    this.tone(on ? 880 : 620, t, 0.028, 0.16, 'square', 120)
+    if (on) {
+      // Subtle warm starter ping
+      this.tone(110, t + 0.06, 0.18, 0.04, 'sine', 100)
+    }
+  }
+
+  setFanSpeed(speed: 0 | 1 | 2 | 3) {
+    const ctx = this.ensure()
+    if (!ctx || !this.master) return
+    this.playLampSwitch()
+    if (speed === 0) {
+      if (this.fanGain) {
+        this.fanGain.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + 0.25)
+        const node = this.fanNode
+        window.setTimeout(() => {
+          try {
+            node?.stop()
+          } catch {
+            // ignore
+          }
+        }, 280)
+      }
+      this.fanNode = null
+      this.fanGain = null
+      return
+    }
+    const targetGain = speed === 1 ? 0.045 : speed === 2 ? 0.08 : 0.12
+    if (!this.fanNode || !this.fanGain) {
+      const size = ctx.sampleRate * 2
+      const buf = ctx.createBuffer(1, size, ctx.sampleRate)
+      const data = buf.getChannelData(0)
+      let last = 0
+      for (let i = 0; i < size; i++) {
+        const w = Math.random() * 2 - 1
+        last = (last + 0.04 * w) / 1.04
+        data[i] = last * 2.4
+      }
+      const src = ctx.createBufferSource()
+      src.buffer = buf
+      src.loop = true
+      const lp = ctx.createBiquadFilter()
+      lp.type = 'lowpass'
+      lp.frequency.value = 340
+      const g = ctx.createGain()
+      g.gain.setValueAtTime(0.0001, ctx.currentTime)
+      g.gain.linearRampToValueAtTime(targetGain, ctx.currentTime + 0.35)
+      src.connect(lp)
+      lp.connect(g)
+      g.connect(this.master)
+      src.start()
+      this.fanNode = src
+      this.fanGain = g
+    } else {
+      this.fanGain.gain.linearRampToValueAtTime(targetGain, ctx.currentTime + 0.25)
+    }
+  }
+
+  stopAll() {
+    this.stopRadio()
+    if (this.fanNode) {
+      try {
+        this.fanNode.stop()
+      } catch {
+        // ignore
+      }
+      this.fanNode = null
+      this.fanGain = null
+    }
   }
 }
 

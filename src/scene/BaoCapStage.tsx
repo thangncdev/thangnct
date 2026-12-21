@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { SceneMood } from '../lib/weather'
+import { useLiteMode } from '../lib/hooks'
 import { SceneDefs } from './SceneDefs'
 import { OutsideLayer } from './OutsideLayer'
 import { WallLayer } from './WallLayer'
@@ -89,6 +90,62 @@ export const SCENE_ITEMS: Record<SceneHotspotId, SceneItemMeta> = {
       'Quả lắc đồng nhịp nhàng chạy đúng theo giờ thực tế trên máy bạn. Bấm vào để nghe hai tiếng chuông đồng ngân vang trong phòng.',
     focus: { x: 56.2, y: 22, zoom: 1 },
   },
+  bookshelf: {
+    id: 'bookshelf',
+    title: 'Kệ Sách Gỗ Treo Tường',
+    actionLabel: 'Mở tủ sách & ghi chép đọc',
+    monologue:
+      'Mấy cuốn sách kỹ thuật và tản văn Hà Nội mình hay lôi ra đọc mỗi tối mưa — bấm vào xem tủ sách gối đầu giường của mình nhé.',
+    focus: { x: 8, y: 40, zoom: 2.35 },
+  },
+  certificate: {
+    id: 'certificate',
+    title: 'Giấy Khen Thi Đua Treo Tường',
+    actionLabel: 'Phóng to xem bằng khen phòng 204',
+    monologue:
+      'Tấm giấy khen đóng khung gỗ treo trang trọng góc tường — ghi nhận mấy cột mốc đáng nhớ và danh hiệu vui trong hành trình làm sản phẩm.',
+    focus: { x: 91, y: 22, zoom: 2.4 },
+  },
+  camera: {
+    id: 'camera',
+    title: 'Máy Ảnh Phim Cơ Zenit 35mm',
+    actionLabel: 'Xem cuộn phim 35mm & bấm chụp',
+    monologue:
+      'Chiếc máy ảnh cơ Zenit vỏ sắt lạnh tay với cuộn phim Kodak 400. Bấm vào để tráng xem mấy khung hình Hà Nội và nghe tiếng màn trập tách giòn.',
+    focus: { x: 20, y: 88, zoom: 2.5 },
+  },
+  newspaper: {
+    id: 'newspaper',
+    title: 'Tờ Báo Giấy Gấp · Tin Vắn P.204',
+    actionLabel: 'Đọc tin vắn & nhật ký cập nhật',
+    monologue:
+      'Tờ báo sáng gấp gọn cạnh tấm kính xanh — ghi lại những thay đổi mới nhất và đôi dòng tin vắn của căn phòng 204.',
+    focus: { x: 28, y: 86, zoom: 2.45 },
+  },
+  cat: {
+    id: 'cat',
+    title: 'Mèo Mướp Ngủ Bậu Cửa Sổ',
+    actionLabel: 'Vuốt ve bé Mướp',
+    monologue:
+      'Chú mèo mướp suốt ngày cuộn tròn ngủ nướng trên bậu cửa chớp cạnh lọ hoa. Bấm nhẹ để vuốt ve nghe tiếng kêu rừ rừ nhé!',
+    focus: { x: 30, y: 52, zoom: 1 },
+  },
+  fan: {
+    id: 'fan',
+    title: 'Quạt Con Cóc Điện Cơ',
+    actionLabel: 'Bấm đổi số gió (0–3)',
+    monologue:
+      'Chiếc quạt con cóc Điện Cơ bền bỉ qua mấy mùa hè Hà Nội. Bấm nút đổi từng số gió để nghe tiếng cánh quạt quay vù vù.',
+    focus: { x: 11, y: 86, zoom: 1 },
+  },
+  wallSwitch: {
+    id: 'wallSwitch',
+    title: 'Công Tắc Đèn Tuýp Trần',
+    actionLabel: 'Bật / tắt đèn tuýp trần',
+    monologue:
+      'Công tắc điện nổi đi dây sứ trắng đặc trưng khu tập thể — bấm tách một cái để bật tắt đèn tuýp trần sáng cả gian phòng.',
+    focus: { x: 52, y: 46, zoom: 1 },
+  },
 }
 
 const DUST_MOTES = [
@@ -107,7 +164,10 @@ const DUST_MOTES = [
 interface BaoCapStageProps {
   mood: SceneMood
   lampOn: boolean
+  ceilingLightOn: boolean
   radioPlaying: boolean
+  fanSpeed: 0 | 1 | 2 | 3
+  catPetKey: number
   showHints: boolean
   activeModal: ModalType | null
   discovered: ReadonlySet<string>
@@ -124,7 +184,10 @@ function clamp(v: number, min: number, max: number) {
 export function BaoCapStage({
   mood,
   lampOn,
+  ceilingLightOn,
   radioPlaying,
+  fanSpeed,
+  catPetKey,
   showHints,
   activeModal,
   discovered,
@@ -133,11 +196,13 @@ export function BaoCapStage({
   onHover,
   onSelect,
 }: BaoCapStageProps) {
+  const lite = useLiteMode()
   const activeTarget = activeModal ? SCENE_ITEMS[activeModal] : null
 
   // Track horizontal overflow on narrow / mobile screens for smooth touch panning
   const [maxPanPx, setMaxPanPx] = useState(0)
   const [panPx, setPanPx] = useState(0)
+  const [isDragging, setIsDragging] = useState(false)
   const dragRef = useRef<{ startX: number; startPan: number; dragging: boolean }>({
     startX: 0,
     startPan: 0,
@@ -180,6 +245,7 @@ export function BaoCapStage({
       startPan: panPx,
       dragging: true,
     }
+    setIsDragging(true)
   }
 
   const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -190,6 +256,7 @@ export function BaoCapStage({
 
   const handleTouchEnd = () => {
     dragRef.current.dragging = false
+    setIsDragging(false)
   }
 
   const nudgePan = (direction: -1 | 1) => {
@@ -209,16 +276,19 @@ export function BaoCapStage({
     camY = `${clamp((50 - activeTarget.focus.y) * z, -maxPan, maxPan)}%`
   }
 
-  const px = activeModal || maxPanPx > 120 ? 0 : parallax.x
-  const py = activeModal || maxPanPx > 120 ? 0 : parallax.y
+  const px = activeModal || lite || maxPanPx > 120 ? 0 : parallax.x
+  const py = activeModal || lite || maxPanPx > 120 ? 0 : parallax.y
 
-  const layerShift = (factor: number) => ({
-    transform: `translate3d(${(px * -factor).toFixed(1)}px, ${(py * -factor * 0.55).toFixed(1)}px, 0)`,
-    transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
-  })
+  const layerShift = (factor: number) =>
+    lite
+      ? undefined
+      : {
+          transform: `translate3d(${(px * -factor).toFixed(1)}px, ${(py * -factor * 0.55).toFixed(1)}px, 0)`,
+          transition: 'transform 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }
 
-  // Room darkness intensity based on mood + lamp state
-  const darknessOpacity =
+  // Room darkness intensity based on mood + desk lamp + ceiling fluorescent tube state
+  const baseDarkness =
     mood === 'night'
       ? lampOn
         ? 0.58
@@ -234,6 +304,7 @@ export function BaoCapStage({
           : lampOn
             ? 0.14
             : 0.38
+  const darknessOpacity = ceilingLightOn ? Math.max(0.03, baseDarkness * 0.28) : baseDarkness
 
   return (
     <div
@@ -251,12 +322,18 @@ export function BaoCapStage({
           scale: camScale,
           x: camX,
           y: camY,
-          filter: activeModal ? 'blur(2.5px) brightness(0.52)' : 'blur(0px) brightness(1)',
+          filter: activeModal
+            ? lite
+              ? 'brightness(0.55)'
+              : 'blur(2.5px) brightness(0.52)'
+            : 'brightness(1)',
         }}
         transition={
-          activeModal
-            ? { duration: 0.56, ease: [0.22, 1, 0.36, 1] }
-            : { type: 'spring', stiffness: 140, damping: 24, mass: 0.78 }
+          isDragging
+            ? { duration: 0 }
+            : activeModal
+              ? { duration: lite ? 0.32 : 0.56, ease: [0.22, 1, 0.36, 1] }
+              : { type: 'spring', stiffness: 160, damping: 26, mass: 0.72 }
         }
         style={{
           width: 'max(100vw, calc(100vh * 16 / 9))',
@@ -266,12 +343,20 @@ export function BaoCapStage({
       >
         {/* LAYER 0: FAR OUTSIDE VIEW (Slowest Parallax) */}
         <div className="scene-layer" style={layerShift(6)}>
-          <OutsideLayer mood={mood} />
+          <OutsideLayer mood={mood} lite={lite} />
         </div>
 
         {/* LAYER 1: ROOM WALL, SHUTTERS, BOOKSHELF, CLOCK, CALENDAR, POSTER (Mid Parallax) */}
         <div className="scene-layer" style={layerShift(14)}>
-          <WallLayer discovered={discovered} showHints={showHints} onHover={onHover} onSelect={onSelect} />
+          <WallLayer
+            discovered={discovered}
+            showHints={showHints}
+            lite={lite}
+            ceilingLightOn={ceilingLightOn}
+            catPetKey={catPetKey}
+            onHover={onHover}
+            onSelect={onSelect}
+          />
         </div>
 
         {/* LAYER 2: DESK, GREEN GLASS MAT & BAO CẤP PROPS (Foreground Parallax) */}
@@ -279,17 +364,68 @@ export function BaoCapStage({
           <DeskLayer
             lampOn={lampOn}
             radioPlaying={radioPlaying}
+            fanSpeed={fanSpeed}
             timeString={timeString}
             discovered={discovered}
             showHints={showHints}
+            lite={lite}
             onHover={onHover}
             onSelect={onSelect}
           />
         </div>
 
-        {/* LAYER 3: CINEMATIC 2.5D ZONED LIGHTING, WINDOW GOBO, GOD RAYS & PRACTICAL SPILLS */}
+        {/* LAYER 3: CINEMATIC 2.5D ZONED LIGHTING (Lightweight pure-gradient path on Mobile/iOS) */}
         <div className="scene-layer" style={layerShift(20)}>
-          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="scene-svg" aria-hidden="true">
+          {lite ? (
+            <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="scene-svg" aria-hidden="true">
+              {/* Soft Room Night / Lamp-Off Dimming Wash (no SVG mask / blur) */}
+              <rect
+                x="-240"
+                y="-140"
+                width="2080"
+                height="1180"
+                fill={mood === 'night' ? '#090d22' : '#140c06'}
+                className="fade"
+                opacity={darknessOpacity * 0.72}
+              />
+              {/* Soft Sunset / Day Sunlight Shaft (pure gradient, zero blur filter) */}
+              <polygon
+                points="265,92 695,92 1040,885 320,885"
+                fill="url(#g-godray)"
+                className="fade"
+                opacity={mood === 'sunset' ? 0.55 : mood === 'day' ? 0.25 : 0}
+              />
+              {/* CRT Phosphor Spill */}
+              <ellipse cx="534" cy="520" rx="215" ry="155" fill="url(#g-tv-glow)" opacity="0.72" />
+              <ellipse cx="552" cy="650" rx="185" ry="40" fill="url(#g-tv-lace-glow)" opacity="0.7" />
+              {/* Radio Dial Spill */}
+              <ellipse
+                cx="227"
+                cy="632"
+                rx="155"
+                ry="68"
+                fill="url(#g-radio-spill)"
+                className="fade"
+                opacity={radioPlaying ? 0.7 : 0.1}
+              />
+              {/* Overhead Ceiling Fluorescent Tube Wash when Wall Switch is ON */}
+              <ellipse
+                cx="820"
+                cy="30"
+                rx="680"
+                ry="240"
+                fill="url(#g-bulb-glow)"
+                className="fade"
+                opacity={ceilingLightOn ? 0.36 : 0}
+              />
+              {/* Desk Lamp Warm Cone & Pool */}
+              <g className="fade" opacity={lampOn ? 1 : 0}>
+                <polygon points="1318,512 1450,512 1606,900 966,900" fill="url(#g-lampcone)" opacity="0.62" />
+                <ellipse cx="1276" cy="790" rx="340" ry="130" fill="url(#g-lamp-pool)" opacity="0.72" />
+              </g>
+            </svg>
+          ) : (
+            <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="scene-svg" aria-hidden="true">
             <defs>
               {/* Zoned Darkness Mask: white = shadow, black radial cutouts = illuminated pools */}
               <mask id="m-room-darkness">
@@ -452,7 +588,19 @@ export function BaoCapStage({
               style={{ mixBlendMode: 'screen' }}
             />
 
-            {/* 6. GREEN ENAMEL DESK LAMP WARM LIGHT CONE & DESK POOL */}
+            {/* 6. OVERHEAD CEILING FLUORESCENT TUBE GLOW (Wall Switch) */}
+            <ellipse
+              cx="820"
+              cy="25"
+              rx="720"
+              ry="260"
+              fill="url(#g-bulb-glow)"
+              className="fade"
+              opacity={ceilingLightOn ? 0.38 : 0}
+              style={{ mixBlendMode: 'screen' }}
+            />
+
+            {/* 7. GREEN ENAMEL DESK LAMP WARM LIGHT CONE & DESK POOL */}
             <g className="fade" opacity={lampOn ? 1 : 0} style={{ mixBlendMode: 'screen' }}>
               <polygon
                 points="1318,512 1450,512 1606,900 966,900"
@@ -470,7 +618,8 @@ export function BaoCapStage({
                 opacity="0.95"
               />
             </g>
-          </svg>
+            </svg>
+          )}
         </div>
       </motion.div>
 

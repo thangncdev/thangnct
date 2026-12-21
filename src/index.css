@@ -252,6 +252,55 @@
   0%, 100% { opacity: 0.85; } 50% { opacity: 1; }
 }
 
+.fan-spin-1 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fanSpin 0.9s linear infinite;
+}
+.fan-spin-2 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fanSpin 0.46s linear infinite;
+}
+.fan-spin-3 {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fanSpin 0.22s linear infinite;
+}
+@keyframes fanSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.cat-breathe {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: catBreathe 3.8s ease-in-out infinite;
+}
+@keyframes catBreathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.045); }
+}
+
+.cat-tail {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: catTail 4.2s ease-in-out infinite;
+}
+@keyframes catTail {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(9deg); }
+}
+
+.heart-float {
+  animation: heartFloat 1.5s ease-out forwards;
+}
+@keyframes heartFloat {
+  0% { transform: translateY(0) scale(0.7); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(-34px) scale(1.15); opacity: 0; }
+}
+
 /* ------------------------------------------------------------------ */
 /* MATERIALS FOR CLOSE-UPS                                             */
 /* ------------------------------------------------------------------ */
@@ -463,9 +512,18 @@
 .retro-scroll::-webkit-scrollbar-thumb { background: rgba(120, 80, 40, 0.45); border-radius: 4px; }
 .retro-scroll::-webkit-scrollbar-thumb:hover { background: rgba(120, 80, 40, 0.75); }
 
-@media (max-width: 768px) {
+@media (max-width: 900px), (pointer: coarse) {
   .film-grain {
     display: none;
+  }
+  .scene-layer {
+    will-change: auto;
+  }
+  .backdrop-blur-md,
+  .backdrop-blur-sm,
+  .backdrop-blur-\[3px\] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 }
 

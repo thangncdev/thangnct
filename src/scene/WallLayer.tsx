@@ -9,14 +9,14 @@ const BARS = Array.from({ length: 9 }, (_, i) => 314 + i * 46)
 /* ------------------------------------------------------------------ */
 /* Louvered shutter (cửa chớp)                                         */
 /* ------------------------------------------------------------------ */
-function Shutter({ x, hingeRight }: { x: number; hingeRight: boolean }) {
+function Shutter({ x, hingeRight, lite }: { x: number; hingeRight: boolean; lite: boolean }) {
   const w = 104
   const panels = [
     { y: 76, h: 204 },
     { y: 296, h: 208 },
   ]
   return (
-    <g filter="url(#f-shadow-sm)">
+    <g filter={lite ? undefined : 'url(#f-shadow-sm)'}>
       <rect x={x} y="62" width={w} height="456" rx="3" fill="url(#g-mint)" stroke="#2c4a40" strokeWidth="2" />
       {panels.map((p) => (
         <g key={p.y}>
@@ -46,9 +46,9 @@ function Shutter({ x, hingeRight }: { x: number; hingeRight: boolean }) {
 /* ------------------------------------------------------------------ */
 /* Small Wooden Wall Bookshelf (Kệ sách gỗ nhỏ góc trái)              */
 /* ------------------------------------------------------------------ */
-function WallBookshelf() {
+function WallBookshelf({ lite }: { lite: boolean }) {
   return (
-    <g filter="url(#f-shadow-sm)">
+    <g filter={lite ? undefined : 'url(#f-shadow-sm)'}>
       {/* Side brackets */}
       <rect x="34" y="274" width="6" height="174" rx="1.5" fill="#4f2a14" stroke="#261207" strokeWidth="1" />
       <rect x="112" y="274" width="6" height="174" rx="1.5" fill="#4f2a14" stroke="#261207" strokeWidth="1" />
@@ -83,8 +83,8 @@ function WallBookshelf() {
 /* ------------------------------------------------------------------ */
 /* Pendulum wall clock — real time                                    */
 /* ------------------------------------------------------------------ */
-function WallClock() {
-  const now = useNow(1000)
+function WallClock({ lite }: { lite: boolean }) {
+  const now = useNow(lite ? 15000 : 1000)
   const s = now.getSeconds()
   const m = now.getMinutes()
   const h = now.getHours()
@@ -96,7 +96,7 @@ function WallClock() {
 
   return (
     <g transform="translate(0 16)">
-      <g filter="url(#f-shadow)">
+      <g filter={lite ? undefined : 'url(#f-shadow)'}>
         <path d="M893,46 Q900,26 907,46 Z" fill="url(#g-gold)" />
         <path
           d="M852,112 Q852,52 900,46 Q948,52 948,112 L948,334 Q948,344 938,344 L862,344 Q852,344 852,334 Z"
@@ -104,7 +104,9 @@ function WallClock() {
           stroke="#2a160a"
           strokeWidth="2"
         />
-        <path d="M852,112 Q852,52 900,46 Q948,52 948,112 L948,334 Q948,344 938,344 L862,344 Q852,344 852,334 Z" fill="#000" filter="url(#f-wood)" opacity="0.6" />
+        {!lite && (
+          <path d="M852,112 Q852,52 900,46 Q948,52 948,112 L948,334 Q948,344 938,344 L862,344 Q852,344 852,334 Z" fill="#000" filter="url(#f-wood)" opacity="0.6" />
+        )}
         <rect x="846" y="340" width="108" height="10" rx="3" fill="#3e2210" />
         <path d="M884,350 L916,350 L900,366 Z" fill="#3e2210" />
       </g>
@@ -139,7 +141,7 @@ function WallClock() {
       ))}
       <line x1={cx} y1={cy - 16} x2={cx} y2={cy - 33} stroke="#1b120a" strokeWidth="3" strokeLinecap="round" transform={`rotate(${hDeg} ${cx} ${cy - 16})`} />
       <line x1={cx} y1={cy - 12} x2={cx} y2={cy - 42} stroke="#1b120a" strokeWidth="2" strokeLinecap="round" transform={`rotate(${mDeg} ${cx} ${cy - 16})`} />
-      <line x1={cx} y1={cy - 10} x2={cx} y2={cy - 44} stroke="#b3261e" strokeWidth="0.9" transform={`rotate(${sDeg} ${cx} ${cy - 16})`} />
+      {!lite && <line x1={cx} y1={cy - 10} x2={cx} y2={cy - 44} stroke="#b3261e" strokeWidth="0.9" transform={`rotate(${sDeg} ${cx} ${cy - 16})`} />}
       <circle cx={cx} cy={cy - 16} r="2.6" fill="url(#g-gold)" />
       {/* glass door with swinging pendulum */}
       <rect x="866" y="168" width="68" height="158" rx="6" fill="#140b05" opacity="0.75" />
@@ -159,14 +161,14 @@ function WallClock() {
 /* ------------------------------------------------------------------ */
 /* Red lacquer "lịch bloc" — real date & lunar date                   */
 /* ------------------------------------------------------------------ */
-function WallCalendar() {
+function WallCalendar({ lite }: { lite: boolean }) {
   const d = getVietnameseDateInfo(useNow(30000))
   const isSunday = d.weekday === 'Chủ Nhật'
   return (
     <g>
       <circle cx="1055" cy="84" r="3.5" fill="#3a2a1a" />
       <path d="M1055,84 L1002,128 M1055,84 L1108,128" stroke="#5a3a1f" strokeWidth="1.2" />
-      <g filter="url(#f-shadow)">
+      <g filter={lite ? undefined : 'url(#f-shadow)'}>
         <path d="M985,138 Q1055,92 1125,138 V352 Q1125,358 1119,358 H991 Q985,358 985,352 Z" fill="url(#g-lacquer)" stroke="#5c0f0c" strokeWidth="2" />
       </g>
       <path d="M992,141 Q1055,101 1118,141 V350 H992 Z" fill="none" stroke="url(#g-gold)" strokeWidth="2" />
@@ -207,12 +209,12 @@ function WallCalendar() {
 /* ------------------------------------------------------------------ */
 /* Propaganda-style poster, personalised                              */
 /* ------------------------------------------------------------------ */
-function Poster() {
+function Poster({ lite }: { lite: boolean }) {
   const cx = 1290
   const cy = 330
   return (
     <g>
-      <g filter="url(#f-shadow)">
+      <g filter={lite ? undefined : 'url(#f-shadow)'}>
         <path d="M1165,62 H1415 V432 H1188 L1165,410 Z" fill="url(#g-poster)" />
       </g>
       <g clipPath="url(#cp-poster)">
@@ -243,7 +245,7 @@ function Poster() {
         })}
 
         <text x={cx} y="92" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="10" fill="#f7dcb0" letterSpacing="3">
-          XƯỞNG CODE THANGNCT
+          PHÒNG 204 · THANGNCT
         </text>
         <text x={cx + 3} y="156" textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight="700" fontSize="58" fill="#5e0f0a">
           SÁNG TẠO
@@ -252,16 +254,16 @@ function Poster() {
           SÁNG TẠO
         </text>
         <text x={cx} y="190" textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight="600" fontSize="24" fill="#f6c94f" letterSpacing="4">
-          LÀ VINH QUANG
+          LÀ NIỀM VUI
         </text>
         <rect x="1165" y="392" width="250" height="40" fill="#f1e0bb" />
         <text x={cx} y="417" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="13" fontWeight="600" fill="#a8251c" letterSpacing="1.5">
-          MỖI DÒNG CODE · MỘT VIÊN GẠCH
+          GÓC NHỎ HÀ NỘI · LÀM ĐIỀU TỬ TẾ
         </text>
         <line x1="1165" y1="247" x2="1415" y2="247" stroke="#fff" strokeOpacity="0.12" />
         <line x1={cx} y1="62" x2={cx} y2="432" stroke="#000" strokeOpacity="0.08" />
         <rect x="1165" y="62" width="250" height="370" fill="url(#g-paper-age)" />
-        <rect x="1165" y="62" width="250" height="370" fill="#000" filter="url(#f-grain)" opacity="0.8" />
+        {!lite && <rect x="1165" y="62" width="250" height="370" fill="#000" filter="url(#f-grain)" opacity="0.8" />}
       </g>
       {/* folded torn corner */}
       <path d="M1165,410 L1188,432 L1186,412 Z" fill="#e8d3a8" />
@@ -280,10 +282,10 @@ function Poster() {
   )
 }
 
-function Certificate() {
+function Certificate({ lite }: { lite: boolean }) {
   return (
     <g transform="translate(-26 14)">
-      <g filter="url(#f-shadow-sm)">
+      <g filter={lite ? undefined : 'url(#f-shadow-sm)'}>
         <rect x="1440" y="112" width="94" height="130" rx="3" fill="#3b2414" />
       </g>
       <rect x="1446" y="118" width="82" height="118" fill="#f3e8cc" />
@@ -302,7 +304,7 @@ function Certificate() {
 
 function Wiring() {
   return (
-    <g>
+    <g pointerEvents="none">
       <path d="M760,30 H1640 M836,30 V404 M836,438 V560" stroke="#2b2520" strokeWidth="2.4" fill="none" />
       {[790, 980, 1160, 1340, 1520].map((x) => (
         <circle key={x} cx={x} cy="30" r="5" fill="#efe9dc" stroke="#9b9283" />
@@ -310,28 +312,136 @@ function Wiring() {
       {[130, 280, 500].map((y) => (
         <circle key={y} cx="836" cy={y} r="5" fill="#efe9dc" stroke="#9b9283" />
       ))}
-      <g filter="url(#f-shadow-sm)">
-        <rect x="824" y="402" width="24" height="38" rx="3" fill="#efe7d4" stroke="#9c9080" />
+    </g>
+  )
+}
+
+function WallSwitch({ on, lite }: { on: boolean; lite: boolean }) {
+  return (
+    <g>
+      <g filter={lite ? undefined : 'url(#f-shadow-sm)'}>
+        <rect x="822" y="400" width="28" height="42" rx="4" fill="#efe7d4" stroke="#9c9080" strokeWidth="1.4" />
       </g>
-      <rect x="832" y="412" width="8" height="12" rx="2" fill="#3a332a" />
+      <rect x="829" y="409" width="14" height="22" rx="2.5" fill="#d9ceb6" stroke="#8c7f6c" strokeWidth="1" />
+      {/* Tactile toggle rocker */}
+      <rect
+        x="831"
+        y={on ? 411 : 419}
+        width="10"
+        height="10"
+        rx="1.8"
+        fill={on ? '#c4221c' : '#3a332a'}
+      />
+      <circle cx="836" cy="436" r="1.8" fill={on ? '#f0a830' : '#857865'} />
+    </g>
+  )
+}
+
+function SleepingCat({ petKey }: { petKey: number }) {
+  const happy = petKey > 0
+  return (
+    <g>
+      {/* Soft shadow on window sill */}
+      <ellipse cx="484" cy="498" rx="46" ry="7" fill="#1e362d" opacity="0.42" />
+      {/* Curled tail */}
+      <path
+        d="M520,492 C542,494 548,476 534,470 C524,466 518,474 524,480"
+        fill="none"
+        stroke="#b5763a"
+        strokeWidth="8"
+        strokeLinecap="round"
+        className="cat-tail"
+      />
+      <path
+        d="M520,492 C542,494 548,476 534,470"
+        fill="none"
+        stroke="#633c1b"
+        strokeWidth="2.5"
+        strokeDasharray="4 6"
+        strokeLinecap="round"
+        className="cat-tail"
+      />
+      {/* Breathing body */}
+      <g className="cat-breathe">
+        <path
+          d="M442,494 C440,464 466,454 494,458 C518,461 528,478 524,494 Z"
+          fill="#d69452"
+          stroke="#6b421f"
+          strokeWidth="1.5"
+        />
+        {/* Tabby stripes on back */}
+        <path d="M472,460 Q478,472 474,484 M488,459 Q494,472 490,486 M504,464 Q508,475 504,487" stroke="#75451d" strokeWidth="3.2" strokeLinecap="round" fill="none" opacity="0.72" />
+        {/* Tucked cream belly/paws */}
+        <ellipse cx="458" cy="493" rx="14" ry="5" fill="#f3dfc0" />
+        {/* Head */}
+        <g transform="translate(454 474)">
+          {/* Pointy ears */}
+          <polygon points="-14,-8 -18,-23 -4,-14" fill="#c98442" stroke="#6b421f" strokeWidth="1.3" />
+          <polygon points="-13,-10 -15,-19 -7,-13" fill="#ebbaa0" />
+          <polygon points="8,-12 18,-24 16,-8" fill="#c98442" stroke="#6b421f" strokeWidth="1.3" />
+          <polygon points="10,-12 15,-20 14,-10" fill="#ebbaa0" />
+          {/* Round head */}
+          <ellipse cx="0" cy="0" rx="18" ry="15" fill="#df9f5d" stroke="#6b421f" strokeWidth="1.4" />
+          {/* Forehead M tabby mark */}
+          <path d="M-6,-10 L-3,-5 L0,-9 L3,-5 L6,-10" fill="none" stroke="#6e411b" strokeWidth="1.4" strokeLinecap="round" />
+          {/* Eyes: peaceful sleeping or happy squinting */}
+          {happy ? (
+            <g stroke="#3d2310" strokeWidth="1.6" fill="none" strokeLinecap="round">
+              <path d="M-9,0 Q-6,-4 -3,0" />
+              <path d="M3,0 Q6,-4 9,0" />
+            </g>
+          ) : (
+            <g stroke="#3d2310" strokeWidth="1.5" fill="none" strokeLinecap="round">
+              <path d="M-9,-1 Q-6,3 -3,-1" />
+              <path d="M3,-1 Q6,3 9,-1" />
+            </g>
+          )}
+          {/* Pink nose & tiny smile */}
+          <polygon points="-2,3 2,3 0,6" fill="#d97b73" />
+          <path d="M-4,8 Q0,10 4,8" fill="none" stroke="#5c3618" strokeWidth="1.1" strokeLinecap="round" />
+          {/* Whiskers */}
+          <g stroke="#5c3618" strokeWidth="0.9" opacity="0.7">
+            <line x1="-14" y1="3" x2="-24" y2="1" />
+            <line x1="-14" y1="6" x2="-23" y2="7" />
+            <line x1="14" y1="3" x2="24" y2="1" />
+            <line x1="14" y1="6" x2="23" y2="7" />
+          </g>
+        </g>
+      </g>
+      {/* Floating hearts when petted */}
+      {petKey > 0 && (
+        <g key={petKey} pointerEvents="none">
+          <text x="448" y="446" fontSize="14" fill="#e85252" className="heart-float">♥</text>
+          <text x="468" y="438" fontSize="11" fill="#ff8f8f" className="heart-float" style={{ animationDelay: '0.18s' }}>♥</text>
+        </g>
+      )}
     </g>
   )
 }
 
 /* ------------------------------------------------------------------ */
 
-export const WallLayer = memo(function WallLayer(props: HotspotHandlers) {
+export const WallLayer = memo(function WallLayer({
+  lite = false,
+  ceilingLightOn = false,
+  catPetKey = 0,
+  ...props
+}: HotspotHandlers & { lite?: boolean; ceilingLightOn?: boolean; catPetKey?: number }) {
   return (
     <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" className="scene-svg">
       {/* Lime-washed wall with aged blotches and green dado */}
       <g clipPath="url(#cp-wall)">
         <rect x="-200" y="-120" width="2000" height="1160" fill="url(#g-wall)" />
-        <rect x="-200" y="-120" width="2000" height="1160" fill="#000" filter="url(#f-plaster)" opacity="0.55" />
-        <rect x="-200" y="-120" width="2000" height="1160" fill="#000" filter="url(#f-grain)" opacity="0.7" />
-        <ellipse cx="1500" cy="0" rx="240" ry="70" fill="#6b4a22" opacity="0.18" filter="url(#f-blur-16)" />
+        {!lite && (
+          <>
+            <rect x="-200" y="-120" width="2000" height="1160" fill="#000" filter="url(#f-plaster)" opacity="0.55" />
+            <rect x="-200" y="-120" width="2000" height="1160" fill="#000" filter="url(#f-grain)" opacity="0.7" />
+            <ellipse cx="1500" cy="0" rx="240" ry="70" fill="#6b4a22" opacity="0.18" filter="url(#f-blur-16)" />
+          </>
+        )}
         <rect x="-200" y="-120" width="2000" height="300" fill="url(#g-ceiling)" />
         <rect x="-200" y="548" width="2000" height="500" style={{ fill: 'var(--dado)' }} />
-        <rect x="-200" y="548" width="2000" height="500" fill="#000" filter="url(#f-plaster)" opacity="0.45" />
+        {!lite && <rect x="-200" y="548" width="2000" height="500" fill="#000" filter="url(#f-plaster)" opacity="0.45" />}
         <rect x="-200" y="548" width="2000" height="80" fill="url(#g-dado-shade)" />
         <rect x="-200" y="544" width="2000" height="5" fill="#3d5f52" opacity="0.8" />
         <rect x="-200" y="520" width="2000" height="16" fill="url(#g-under-sill)" opacity="0" />
@@ -367,12 +477,12 @@ export const WallLayer = memo(function WallLayer(props: HotspotHandlers) {
         <rect x="358" y="300" width="3" height="40" fill="#7a3f1d" opacity="0.4" />
         {/* painted frame */}
         <path d="M232,62 H718 V518 H232 Z M250,80 V500 H700 V80 Z" fillRule="evenodd" fill="url(#g-mint)" stroke="#2c4a40" strokeWidth="1.5" />
-        <path d="M232,62 H718 V518 H232 Z M250,80 V500 H700 V80 Z" fillRule="evenodd" fill="#000" filter="url(#f-grain)" opacity="0.5" />
+        {!lite && <path d="M232,62 H718 V518 H232 Z M250,80 V500 H700 V80 Z" fillRule="evenodd" fill="#000" filter="url(#f-grain)" opacity="0.5" />}
         <rect x="232" y="62" width="486" height="3" fill="#a5cdbd" opacity="0.6" />
       </Hotspot>
 
-      <Shutter x={128} hingeRight />
-      <Shutter x={718} hingeRight={false} />
+      <Shutter x={128} hingeRight lite={lite} />
+      <Shutter x={718} hingeRight={false} lite={lite} />
 
       {/* Window sill + detailed glass flower vase & terracotta succulent */}
       <path d="M230,494 H720 L734,506 H216 Z" fill="#8fb5a6" />
@@ -415,23 +525,37 @@ export const WallLayer = memo(function WallLayer(props: HotspotHandlers) {
         ))}
       </g>
 
-      <WallBookshelf />
+      <Hotspot {...props} id="cat" label="Mèo mướp ngủ trên bậu cửa sổ — Bấm để vuốt ve">
+        <SleepingCat petKey={catPetKey} />
+      </Hotspot>
+
+      <Hotspot {...props} id="bookshelf" label="Kệ sách gỗ — Tủ sách & Ghi chép" beacon={[76, 286]}>
+        <WallBookshelf lite={lite} />
+      </Hotspot>
+
       <Wiring />
 
+      <Hotspot {...props} id="wallSwitch" label={ceilingLightOn ? 'Công tắc đèn trần — Bấm để tắt' : 'Công tắc đèn trần — Bấm để bật'}>
+        <WallSwitch on={ceilingLightOn} lite={lite} />
+      </Hotspot>
+
       <Hotspot {...props} id="clock" label="Đồng hồ quả lắc">
-        <WallClock />
+        <WallClock lite={lite} />
       </Hotspot>
 
       <Hotspot {...props} id="calendar" label="Lịch bloc treo tường" beacon={[1125, 160]}>
         <g transform="translate(0 12)">
-          <WallCalendar />
+          <WallCalendar lite={lite} />
         </g>
       </Hotspot>
 
       <g transform="translate(-14 14)">
-        <Poster />
+        <Poster lite={lite} />
       </g>
-      <Certificate />
+
+      <Hotspot {...props} id="certificate" label="Giấy khen treo tường — Thành tựu thi đua" beacon={[1462, 134]}>
+        <Certificate lite={lite} />
+      </Hotspot>
     </svg>
   )
 })

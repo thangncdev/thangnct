@@ -21,6 +21,10 @@ import {
   ChevronRight,
   Scissors,
   PhoneCall,
+  Camera,
+  Award,
+  BookMarked,
+  Newspaper,
 } from 'lucide-react'
 import {
   PROFILE,
@@ -28,6 +32,9 @@ import {
   SOCIAL_LINKS,
   RADIO_CHANNELS,
   CALENDAR_QUOTES,
+  SHELF_BOOKS,
+  FILM_PHOTOS,
+  NEWSPAPER_NOTES,
   type RadioChannel,
   type SocialLink,
 } from '../data/content'
@@ -48,6 +55,8 @@ import { ProductCrtPreview } from './ProductCrtPreview'
 interface BaoCapCloseupsProps {
   activeModal: ModalType | null
   onClose: () => void
+  discoveredCount: number
+  totalQuestCount: number
   likes: Record<string, number>
   onLikeProduct: (productId: string) => void
   radioPlaying: boolean
@@ -74,6 +83,8 @@ interface BaoCapCloseupsProps {
 export function BaoCapCloseups({
   activeModal,
   onClose,
+  discoveredCount,
+  totalQuestCount,
   likes,
   onLikeProduct,
   radioPlaying,
@@ -122,6 +133,19 @@ export function BaoCapCloseups({
   const [guestMsg, setGuestMsg] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [pourBursts, setPourBursts] = useState<number[]>([])
+
+  // 35mm Film Camera state
+  const [filmIdx, setFilmIdx] = useState(0)
+  const [shutterFlash, setShutterFlash] = useState(false)
+  const [shotCount, setShotCount] = useState(24)
+
+  const handleCameraSnap = () => {
+    soundEngine.playShutter()
+    setShutterFlash(true)
+    setShotCount((c) => c + 1)
+    setFilmIdx((i) => (i + 1) % FILM_PHOTOS.length)
+    window.setTimeout(() => setShutterFlash(false), 260)
+  }
 
   const selectedProduct = PRODUCTS[channelIdx % PRODUCTS.length]
 
@@ -570,7 +594,7 @@ export function BaoCapCloseups({
                               {/* Official Red Circular Stamp + Blue Ink Handwritten Signature */}
                               <div className="mt-4 flex items-end justify-between border-t border-dashed border-[#cbb58d] pt-3">
                                 <div className="flex h-16 w-16 -rotate-12 flex-col items-center justify-center rounded-full border-2 border-[#b8231c]/80 text-center font-poster text-[7px] leading-tight font-bold tracking-wider text-[#b8231c]/85 shadow-inner">
-                                  <span>XƯỞNG CODE</span>
+                                  <span>PHÒNG 204</span>
                                   <span className="my-0.5 border-y border-[#b8231c]/60 px-1 text-[8px]">THANGNCT</span>
                                   <span>HÀ NỘI</span>
                                 </div>
@@ -1408,6 +1432,350 @@ export function BaoCapCloseups({
                     </div>
                   ))}
                 </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ================================================================= */}
+          {/* 8. KỆ SÁCH GỖ — TỦ SÁCH & GHI CHÉP PHÒNG 204                      */}
+          {/* ================================================================= */}
+          {activeModal === 'bookshelf' && (
+            <motion.div
+              key="closeup-bookshelf"
+              initial={{ opacity: 0, scale: 0.84, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.88, y: 18 }}
+              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="wood-walnut flex max-h-[82vh] w-full max-w-2xl flex-col rounded-2xl border-2 border-[#2a1508] p-4 sm:p-5"
+            >
+              <div className="mb-3 flex items-center justify-between border-b border-amber-200/20 pb-2.5 text-[#f7ebd4]">
+                <div className="flex items-center gap-2">
+                  <BookMarked className="h-4 w-4 text-amber-300" />
+                  <span className="font-poster text-sm tracking-[0.2em] uppercase">
+                    TỦ SÁCH GỖ & GHI CHÉP · PHÒNG 204
+                  </span>
+                </div>
+                <span className="font-mono-vn text-[11px] text-amber-200/75">{SHELF_BOOKS.length} cuốn tiêu biểu</span>
+              </div>
+
+              <div className="retro-scroll grid gap-3 overflow-y-auto sm:grid-cols-2">
+                {SHELF_BOOKS.map((book) => (
+                  <div
+                    key={book.id}
+                    className="paper-tex relative flex flex-col justify-between overflow-hidden rounded-xl border border-[#b89f78] p-4 pl-5 text-[#2b1a10] shadow"
+                  >
+                    <span
+                      style={{ backgroundColor: book.spineColor }}
+                      className="absolute inset-y-0 left-0 w-2"
+                    />
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-serif-vn text-base font-bold leading-snug text-[#23140b]">
+                          {book.title}
+                        </h3>
+                        <span className="shrink-0 rounded bg-[#2b1a10]/10 px-1.5 py-0.5 font-mono-vn text-[9px] font-bold text-[#7a3f1d]">
+                          {book.status}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 font-hand text-sm text-[#7d5131]">— {book.author}</div>
+                      <p className="mt-2.5 text-xs leading-relaxed text-[#3d281a]">“{book.note}”</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {/* ================================================================= */}
+          {/* 9. GIẤY KHEN THI ĐUA TREO TƯỜNG (CERTIFICATE)                     */}
+          {/* ================================================================= */}
+          {activeModal === 'certificate' && (
+            <motion.div
+              key="closeup-certificate"
+              initial={{ opacity: 0, scale: 0.84, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.88, y: 18 }}
+              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="wood-walnut w-full max-w-xl rounded-2xl border-2 border-[#2a1508] p-3.5 sm:p-4"
+            >
+              <div className="paper-tex relative rounded-lg border-4 border-double border-[#c7932d] p-5 text-center text-[#2b1a10] sm:p-7">
+                <div className="font-poster text-[11px] tracking-[0.26em] text-[#7a4b1f] uppercase">
+                  KHU TẬP THỂ PHÒNG 204 · HÀ NỘI
+                </div>
+                <div className="mt-1 flex items-center justify-center gap-2 text-[#b8231c]">
+                  <Award className="h-6 w-6" />
+                  <h2 className="font-poster text-3xl font-bold tracking-[0.22em] uppercase sm:text-4xl">
+                    GIẤY KHEN
+                  </h2>
+                  <Award className="h-6 w-6" />
+                </div>
+                <div className="mt-1 font-serif-vn text-sm italic text-[#5e3d24]">
+                  Tặng danh hiệu & Ghi nhận thành tích sáng tạo cho đồng chí
+                </div>
+                <div className="mt-2 font-serif-vn text-2xl font-bold text-[#1e120a]">
+                  {PROFILE.fullName} ({PROFILE.displayName})
+                </div>
+
+                <div className="mt-4 space-y-2 rounded-lg border border-[#cfb890] bg-[#faf2dc]/80 p-3.5 text-left text-xs text-[#382416]">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[#b8231c]">★</span>
+                    <span><strong>Chiến sĩ thi đua 1000 ngày giữ sản phẩm mượt 60fps</strong> trên cả máy tính lẫn điện thoại.</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[#b8231c]">★</span>
+                    <span><strong>Bàn tay vàng sáng tạo</strong> — tự tay vẽ toàn bộ căn phòng bao cấp 2.5D bằng code thuần.</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[#b8231c]">★</span>
+                    <span>
+                      <strong>Tiến độ tham quan hiện tại:</strong> Khách đã khám phá{' '}
+                      <span className="font-mono-vn font-bold text-[#b8231c]">
+                        {discoveredCount}/{totalQuestCount}
+                      </span>{' '}
+                      món đồ trong phòng!
+                    </span>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between px-2">
+                  <div className="text-left font-mono-vn text-[10px] text-[#7a5b3e]">
+                    Số hiệu: 204/GK-HN
+                    <br />
+                    Năm {dateInfo.solarYear}
+                  </div>
+                  <div className="flex h-16 w-16 -rotate-12 flex-col items-center justify-center rounded-full border-2 border-[#b8231c]/80 font-poster text-[7px] font-bold tracking-wider text-[#b8231c]/85">
+                    <span>BAN THI ĐUA</span>
+                    <span className="my-0.5 border-y border-[#b8231c]/60 px-1 text-[8px]">P.204</span>
+                    <span>ĐÃ CHỨNG NHẬN</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ================================================================= */}
+          {/* 10. MÁY ẢNH PHIM CƠ ZENIT 35MM (FILM ROLL ALBUM + SHUTTER)        */}
+          {/* ================================================================= */}
+          {activeModal === 'camera' && (
+            <motion.div
+              key="closeup-camera"
+              initial={{ opacity: 0, scale: 0.84, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.88, y: 18 }}
+              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-2xl overflow-hidden rounded-2xl border-2 border-[#4f4a43] bg-[#161412] p-4 text-[#f5ead4] shadow-[0_32px_90px_rgba(0,0,0,0.92)] sm:p-5"
+            >
+              {/* Camera Shutter Flash */}
+              <AnimatePresence>
+                {shutterFlash && (
+                  <motion.div
+                    initial={{ opacity: 0.9 }}
+                    animate={{ opacity: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.25 }}
+                    className="pointer-events-none absolute inset-0 z-30 bg-white"
+                  />
+                )}
+              </AnimatePresence>
+
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-2.5">
+                <div className="flex items-center gap-2">
+                  <Camera className="h-4 w-4 text-amber-300" />
+                  <span className="font-poster text-sm tracking-[0.2em] text-amber-100 uppercase">
+                    ZENIT-E · CUỘN PHIM 35MM HÀ NỘI
+                  </span>
+                </div>
+                <span className="font-mono-vn text-xs text-amber-300/85">
+                  KIỂU SỐ {shotCount} · {FILM_PHOTOS[filmIdx].filmStock}
+                </span>
+              </div>
+
+              {/* 35mm Sprocket Film Strip Frame */}
+              {(() => {
+                const photo = FILM_PHOTOS[filmIdx]
+                return (
+                  <div className="rounded-xl border border-white/15 bg-[#0c0b0a] p-3">
+                    {/* Top sprocket holes */}
+                    <div className="mb-2 flex justify-between px-1">
+                      {Array.from({ length: 12 }).map((_, i) => (
+                        <span key={i} className="h-2.5 w-4 rounded-[2px] bg-[#2a2724]" />
+                      ))}
+                    </div>
+
+                    {/* Procedural 35mm Vintage Hanoi Film Illustration */}
+                    <div className="relative overflow-hidden rounded-md border border-amber-200/20">
+                      <svg viewBox="0 0 420 210" className="h-48 w-full sm:h-56" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="g-film-bg" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stopColor={photo.palette[0]} />
+                            <stop offset="0.58" stopColor={photo.palette[1]} />
+                            <stop offset="1" stopColor={photo.palette[2]} />
+                          </linearGradient>
+                        </defs>
+                        <rect width="420" height="210" fill="url(#g-film-bg)" />
+
+                        {photo.scene === 'ho-guom' && (
+                          <g>
+                            <circle cx="320" cy="64" r="24" fill="#fff3cf" opacity="0.8" />
+                            <rect x="0" y="135" width="420" height="75" fill="#2f423d" opacity="0.72" />
+                            {/* Tháp Rùa silhouette */}
+                            <path d="M175,138 H245 V128 H234 V108 H224 V92 H196 V108 H186 V128 H175 Z" fill="#2a3833" />
+                            <ellipse cx="210" cy="144" rx="52" ry="6" fill="#25332e" />
+                            {/* Reflection ripples */}
+                            <line x1="165" y1="158" x2="255" y2="158" stroke="#e8dec4" strokeOpacity="0.35" strokeWidth="2" />
+                            <line x1="180" y1="170" x2="240" y2="170" stroke="#e8dec4" strokeOpacity="0.25" strokeWidth="1.5" />
+                          </g>
+                        )}
+                        {photo.scene === 'tap-the' && (
+                          <g>
+                            <rect x="42" y="34" width="160" height="176" fill="#3a454a" />
+                            <rect x="220" y="54" width="155" height="156" fill="#2d363b" />
+                            {[0, 1, 2, 3].map((r) =>
+                              [0, 1, 2].map((c) => (
+                                <rect
+                                  key={`${r}${c}`}
+                                  x={62 + c * 46}
+                                  y={52 + r * 36}
+                                  width="24"
+                                  height="22"
+                                  fill={(r + c) % 3 === 0 ? '#ffd584' : '#1f262a'}
+                                  opacity="0.9"
+                                />
+                              )),
+                            )}
+                            <path d="M202,90 Q212,115 220,96" stroke="#181c1f" strokeWidth="1.6" fill="none" />
+                          </g>
+                        )}
+                        {photo.scene === 'pho-co' && (
+                          <g>
+                            <circle cx="96" cy="68" r="34" fill="#ffe7ad" opacity="0.82" />
+                            <polygon points="0,155 85,105 165,155" fill="#5e322b" />
+                            <polygon points="120,165 225,92 330,165" fill="#4d2823" />
+                            <polygon points="275,160 360,110 420,150 420,210 0,210 0,155" fill="#3b1f1c" />
+                            <rect x="196" y="138" width="26" height="36" fill="#f7c979" opacity="0.85" />
+                          </g>
+                        )}
+                        {photo.scene === 'ban-den' && (
+                          <g>
+                            <polygon points="255,44 330,44 395,210 155,210" fill="#fff0c4" opacity="0.22" />
+                            <path d="M250,48 C264,22 315,22 332,48 Z" fill="#2b5941" />
+                            <rect x="0" y="156" width="420" height="54" fill="#171512" />
+                            <rect x="76" y="116" width="96" height="44" rx="4" fill="#2d2924" stroke="#857f73" />
+                            <ellipse cx="268" cy="166" rx="34" ry="8" fill="#e6dcc6" opacity="0.7" />
+                          </g>
+                        )}
+
+                        {/* Classic orange film date stamp in bottom right */}
+                        <text x="398" y="196" textAnchor="end" fontFamily="JetBrains Mono, monospace" fontSize="11" fontWeight="700" fill="#ff9838" opacity="0.9">
+                          ’86 12 21
+                        </text>
+                      </svg>
+                    </div>
+
+                    {/* Bottom sprocket holes */}
+                    <div className="mt-2 flex justify-between px-1">
+                      {Array.from({ length: 12 }).map((_, i) => (
+                        <span key={i} className="h-2.5 w-4 rounded-[2px] bg-[#2a2724]" />
+                      ))}
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1">
+                      <div>
+                        <div className="font-poster text-sm tracking-wider text-amber-200 uppercase">
+                          {photo.frameNo} · {photo.title}
+                        </div>
+                        <p className="mt-0.5 font-serif-vn text-xs italic text-amber-100/75">“{photo.caption}”</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCameraSnap}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#d94538] px-3.5 py-2 font-poster text-xs font-bold tracking-wider text-white shadow transition hover:bg-[#eb5345] active:scale-95"
+                      >
+                        <Camera className="h-3.5 w-3.5" />
+                        <span>BẤM CHỤP (TÁCH!)</span>
+                      </button>
+                    </div>
+                  </div>
+                )
+              })()}
+
+              {/* Film Frame Selector Dots */}
+              <div className="mt-3 flex items-center justify-center gap-2">
+                {FILM_PHOTOS.map((p, idx) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      soundEngine.playKnob()
+                      setFilmIdx(idx)
+                    }}
+                    className={`rounded px-2.5 py-1 font-mono-vn text-[11px] font-bold transition ${
+                      idx === filmIdx
+                        ? 'bg-amber-400 text-[#1a110a]'
+                        : 'bg-white/10 text-amber-100/75 hover:bg-white/20'
+                    }`}
+                  >
+                    {p.frameNo}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+
+          {/* ================================================================= */}
+          {/* 11. TỜ BÁO GIẤY GẤP — TIN VẮN & NHẬT KÝ PHÒNG 204                 */}
+          {/* ================================================================= */}
+          {activeModal === 'newspaper' && (
+            <motion.div
+              key="closeup-newspaper"
+              initial={{ opacity: 0, scale: 0.84, y: 24 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.88, y: 18 }}
+              transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="paper-tex flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl border-2 border-[#7a6242] p-5 text-[#24180f] shadow-[0_32px_90px_rgba(0,0,0,0.92)] sm:p-6"
+            >
+              {/* Classic Vietnamese Broadsheet Masthead */}
+              <div className="border-b-4 border-double border-[#2b1d12] pb-3 text-center">
+                <div className="flex items-center justify-between font-mono-vn text-[10px] text-[#6e5339]">
+                  <span>SỐ 204 · PHÁT HÀNH NỘI BỘ</span>
+                  <span>HÀ NỘI, {dateInfo.solarDay}/{dateInfo.solarMonth}/{dateInfo.solarYear}</span>
+                </div>
+                <div className="mt-1 flex items-center justify-center gap-2 text-[#b3261e]">
+                  <Newspaper className="h-5 w-5" />
+                  <h2 className="font-poster text-3xl font-bold tracking-[0.18em] uppercase sm:text-4xl">
+                    TIN VẮN PHÒNG 204
+                  </h2>
+                </div>
+                <div className="mt-0.5 font-serif-vn text-xs italic text-[#5c4028]">
+                  “Góc nhỏ Hà Nội · Làm điều tử tế — Nhật ký cập nhật & chuyện bên bàn trà”
+                </div>
+              </div>
+
+              {/* 2-Column Editorial Newsprint */}
+              <div className="retro-scroll mt-4 grid gap-4 overflow-y-auto md:grid-cols-2">
+                {NEWSPAPER_NOTES.map((item, idx) => (
+                  <article
+                    key={item.id}
+                    className={`rounded-lg border border-[#cbb48c] bg-[#faf2dc]/75 p-4 ${
+                      idx === 0 ? 'md:col-span-2' : ''
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="rounded bg-[#b3261e] px-2 py-0.5 font-poster text-[10px] font-bold tracking-wider text-[#fff4d8]">
+                        {item.tag}
+                      </span>
+                      <span className="font-mono-vn text-[10px] text-[#7a5b3e]">{item.date}</span>
+                    </div>
+                    <h3 className="mt-2 font-serif-vn text-lg font-bold leading-snug text-[#1f130a]">
+                      {item.headline}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#3a2618]">{item.body}</p>
+                  </article>
+                ))}
               </div>
             </motion.div>
           )}
