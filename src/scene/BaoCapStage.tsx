@@ -47,7 +47,7 @@ export const SCENE_ITEMS: Record<SceneHotspotId, SceneItemMeta> = {
     title: 'Điện Thoại Quay Số Bakelite Đen',
     actionLabel: 'Quay số nối máy tới mạng xã hội',
     monologue:
-      'Chiếc điện thoại quay số đen bóng thời bưu điện cũ. Quay từng vòng số để nối máy tới Facebook, Instagram, TikTok, GitHub, X hay hòm thư của mình.',
+      'Chiếc điện thoại quay số đen bóng thời bưu điện cũ. Quay từng vòng số để nối máy tới Facebook, Instagram, TikTok hay email của mình.',
     focus: { x: 77.2, y: 80.5, zoom: 2.4 },
   },
   coffee: {

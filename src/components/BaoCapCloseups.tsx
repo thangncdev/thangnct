@@ -1231,10 +1231,12 @@ export function BaoCapCloseups({
                         const hy = 110 + Math.sin(rad) * 70
                         const social = idx < SOCIAL_LINKS.length ? SOCIAL_LINKS[idx] : null
                         const extraNotes: Record<number, string> = {
+                          5: 'Sân bóng · Đội đang thiếu một người. Bạn mang giày chưa?',
+                          6: 'Bãi camp · Thuê bao đang đi tìm chỗ có sóng.',
                           7: '117 · Báo giờ chuẩn Bưu điện Hà Nội',
                           8: 'Bưu điện Bờ Hồ · Góc nhà thangnct đang trực máy',
                           9: 'Khí tượng Thủy văn · Chúc một ngày nắng ấm',
-                          0: '1080 · Tổng đài giải đáp — chọn số 1–6 để nối máy!',
+                          0: '1080 · Tổng đài giải đáp — chọn số 1–4 để nối máy!',
                         }
                         return (
                           <g
@@ -1297,7 +1299,7 @@ export function BaoCapCloseups({
                   ) : dialNote ? (
                     <span className="font-mono-vn text-[11px] text-amber-200">{dialNote}</span>
                   ) : (
-                    <span>Quay đĩa 10 số chuẩn bưu điện (1–6 nối máy MXH & Email)!</span>
+                    <span>Quay đĩa 10 số chuẩn bưu điện (1–4 nối máy MXH & Email)!</span>
                   )}
                 </div>
               </div>
@@ -1323,7 +1325,7 @@ export function BaoCapCloseups({
                   {/* Direct Email Copy */}
                   <div className="mt-3.5 flex items-center justify-between rounded-lg border border-[#c7b089] bg-[#fcf6e6] p-3">
                     <div>
-                      <div className="font-mono-vn text-[10px] font-bold text-[#8c5a37] uppercase">Số 6 · Thư điện tử</div>
+                      <div className="font-mono-vn text-[10px] font-bold text-[#8c5a37] uppercase">Số 4 · Thư điện tử</div>
                       <div className="font-mono-vn text-xs font-bold sm:text-sm">{PROFILE.email}</div>
                     </div>
                     <button
