@@ -208,7 +208,8 @@ export function BaoCapStage({
   const activeTarget = activeModal ? SCENE_ITEMS[activeModal] : null
 
   // Track horizontal overflow on narrow / mobile screens for smooth touch panning
-  const [maxPanPx, setMaxPanPx] = useState(0)
+  const [bounds, setBounds] = useState({ width: 1, maxPanPx: 0 })
+  const { maxPanPx } = bounds
   const [panPx, setPanPx] = useState(0)
   const [isDragging, setIsDragging] = useState(false)
   const dragRef = useRef<{ startX: number; startPan: number; dragging: boolean }>({
@@ -238,7 +239,7 @@ export function BaoCapStage({
       const vh = window.innerHeight
       const stageW = Math.max(vw, (vh * 16) / 9)
       const overflow = Math.max(0, (stageW - vw) / 2)
-      setMaxPanPx(overflow)
+      setBounds({ width: stageW, maxPanPx: overflow })
       setPanPx((prev) => clamp(prev, -overflow, overflow))
     }
     updateBounds()
@@ -272,17 +273,13 @@ export function BaoCapStage({
     setPanPx((prev) => clamp(prev + direction * step, -maxPanPx, maxPanPx))
   }
 
-  let camScale = 1.0
-  let camX: string | number = activeModal ? 0 : panPx
-  let camY: string | number = 0
-
-  if (activeTarget) {
-    const z = activeTarget.focus.zoom
-    const maxPan = (z - 1) * 50
-    camScale = z
-    camX = `${clamp((50 - activeTarget.focus.x) * z, -maxPan, maxPan)}%`
-    camY = `${clamp((50 - activeTarget.focus.y) * z, -maxPan, maxPan)}%`
-  }
+  // Keep both ends of the zoom in stage percentages, even after touch panning.
+  const focus = activeTarget?.focus
+  const camScale = focus?.zoom ?? 1
+  const limit = (camScale - 1) * 50
+  const offset = (position: number) => clamp((50 - position) * camScale, -limit, limit)
+  const camX = focus ? offset(focus.x) : (panPx / bounds.width) * 100
+  const camY = focus ? offset(focus.y) : 0
 
   const px = activeModal || lite || maxPanPx > 120 ? 0 : parallax.x
   const py = activeModal || lite || maxPanPx > 120 ? 0 : parallax.y
@@ -326,28 +323,18 @@ export function BaoCapStage({
 
       {/* Locked 16:9 Cover Camera Rig with Safe-Zone Framing */}
       <motion.div
-        animate={{
-          scale: camScale,
-          x: camX,
-          y: camY,
-          filter: activeModal
-            ? lite
-              ? 'brightness(0.55)'
-              : 'blur(2.5px) brightness(0.52)'
-            : 'brightness(1)',
+        initial={false}
+        animate={{ scale: camScale, x: `${camX}%`, y: `${camY}%` }}
+        transition={{
+          type: 'tween',
+          duration: isDragging ? 0 : lite ? 0.32 : 0.48,
+          ease: [0.22, 1, 0.36, 1],
         }}
-        transition={
-          isDragging
-            ? { duration: 0 }
-            : activeModal
-              ? { duration: lite ? 0.32 : 0.56, ease: [0.22, 1, 0.36, 1] }
-              : { type: 'spring', stiffness: 160, damping: 26, mass: 0.72 }
-        }
         style={{
           width: 'max(100vw, calc(100vh * 16 / 9))',
           height: 'max(100vh, calc(100vw * 9 / 16))',
         }}
-        className="relative shrink-0 origin-center"
+        className="relative shrink-0 origin-center will-change-transform"
       >
         {/* LAYER 0: FAR OUTSIDE VIEW (Slowest Parallax) */}
         <div className="scene-layer" style={layerShift(6)}>

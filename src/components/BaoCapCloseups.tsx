@@ -250,7 +250,7 @@ export function BaoCapCloseups({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.3 }}
           style={{ perspective: '1400px' }}
-          className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/62 px-3 pt-16 pb-4 backdrop-blur-[3px] sm:p-6 sm:pt-16"
+          className="fixed inset-0 z-40 flex flex-col items-center justify-center bg-black/80 px-3 pt-16 pb-4 sm:p-6 sm:pt-16"
           onClick={onClose}
         >
           {/* Pinned Top Close Bar (Always visible & tappable on every phone screen) */}
