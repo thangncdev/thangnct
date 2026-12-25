@@ -1,20 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  Monitor,
-  BookOpen,
-  Phone,
   Volume2,
   VolumeX,
-  LampDesk,
   CloudSun,
-  Coffee,
   Compass,
   Trophy,
-  Sun,
-  Sunset,
-  CloudRain,
-  Moon,
   Sparkles,
   X,
 } from 'lucide-react'
@@ -390,99 +381,6 @@ export default function App() {
             </span>
           </button>
         </div>
-
-        {/* Top-Right Compact Retro Mood & Quick Prop Strip */}
-        <div className="pointer-events-auto flex items-center gap-1.5">
-          {/* Mood Switcher */}
-          <div className="flex items-center gap-0.5 rounded-lg border border-amber-200/20 bg-[#160f0a]/82 p-0.5 shadow-lg backdrop-blur-md">
-            {[
-              { id: 'day' as const, label: 'Ban ngày', icon: Sun },
-              { id: 'sunset' as const, label: 'Hoàng hôn', icon: Sunset },
-              { id: 'rain' as const, label: 'Mưa phùn', icon: CloudRain },
-              { id: 'night' as const, label: 'Đêm', icon: Moon },
-            ].map((m) => {
-              const Icon = m.icon
-              const active = activeMood === m.id
-              return (
-                <button
-                  key={m.id}
-                  type="button"
-                  title={m.label}
-                  onClick={() => {
-                    soundEngine.playClick()
-                    setMoodOverride(m.id)
-                    showToast(`🪟 Chuyển khung cảnh ngoài cửa sổ: ${m.label}`, 2000)
-                  }}
-                  className={`flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-bold transition ${
-                    active ? 'bg-[#e6b34d] text-[#1c1008] shadow-xs' : 'text-amber-100/75 hover:text-amber-100'
-                  }`}
-                >
-                  <Icon className="h-3 w-3" />
-                  <span className="hidden xl:inline">{m.label}</span>
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Quick Prop Buttons */}
-          <nav className="flex items-center gap-0.5 rounded-lg border border-amber-200/20 bg-[#160f0a]/82 p-0.5 shadow-lg backdrop-blur-md">
-            <button
-              type="button"
-              onClick={() => handleSelectHotspot('products')}
-              className="rounded-md p-1.5 text-amber-100/90 transition hover:bg-amber-400/20 hover:text-amber-200"
-              title="Máy tính CRT · Sản phẩm"
-            >
-              <Monitor className="h-3.5 w-3.5 text-amber-300" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectHotspot('about')}
-              className="rounded-md p-1.5 text-amber-100/90 transition hover:bg-amber-400/20 hover:text-amber-200"
-              title="Sổ tay · Giới thiệu"
-            >
-              <BookOpen className="h-3.5 w-3.5 text-amber-200" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectHotspot('coffee')}
-              className="rounded-md p-1.5 text-amber-100/90 transition hover:bg-amber-400/20"
-              title="Phích Rạng Đông & Lưu bút"
-            >
-              <Coffee className="h-3.5 w-3.5 text-rose-300" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectHotspot('contact')}
-              className="rounded-md p-1.5 text-amber-100/90 transition hover:bg-amber-400/20"
-              title="Điện thoại quay số · Liên hệ & MXH"
-            >
-              <Phone className="h-3.5 w-3.5 text-sky-300" />
-            </button>
-            <button
-              type="button"
-              onClick={() => handleSelectHotspot('lamp')}
-              className={`rounded-md p-1.5 transition ${
-                lampOn ? 'bg-amber-400/20 text-amber-300' : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-              title={lampOn ? 'Tắt đèn bàn' : 'Bật đèn bàn'}
-            >
-              <LampDesk className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playTapeClunk()
-                handleToggleRadio()
-              }}
-              className={`rounded-md p-1.5 transition ${
-                radioPlaying ? 'bg-emerald-400/20 text-emerald-300' : 'text-zinc-400 hover:text-zinc-200'
-              }`}
-              title={radioPlaying ? 'Tắt đài gỗ' : 'Bật đài gỗ & tiếng mưa'}
-            >
-              {radioPlaying ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-            </button>
-          </nav>
-        </div>
       </motion.header>
 
       {/* 3. TOP GUIDE NOTICE (Music toggle & room interaction tip) */}
@@ -551,7 +449,7 @@ export default function App() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 8, scale: 0.98 }}
                   transition={{ duration: 0.16 }}
-                  className="paper-tex pointer-events-auto flex items-center gap-3.5 rounded-xl border-2 border-[#784c27] px-4 py-3 text-[#291a10] shadow-[0_18px_48px_rgba(0,0,0,0.85)]"
+                  className="paper-tex pointer-events-none flex items-center gap-3.5 rounded-xl border-2 border-[#784c27] px-4 py-3 text-[#291a10] shadow-[0_18px_48px_rgba(0,0,0,0.85)]"
                 >
                   {/* Mini Vintage Portrait Postage Stamp of Room Owner */}
                   <div className="tem hidden shrink-0 shadow-xs sm:block">

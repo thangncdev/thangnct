@@ -1,5 +1,7 @@
-import type { KeyboardEvent, ReactNode } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import type { SceneHotspotId } from './sceneUtils'
+
+const HOVER_DELAY_MS = 2000
 
 export interface HotspotHandlers {
   discovered: ReadonlySet<string>
@@ -18,6 +20,20 @@ interface HotspotProps extends HotspotHandlers {
 /** Interactive SVG group: hover glow, keyboard access and a subtle starlight glint. */
 export function Hotspot({ id, label, beacon, discovered, showHints = false, onHover, onSelect, children }: HotspotProps) {
   const showBeacon = Boolean(beacon && !discovered.has(id))
+  const hoverTimer = useRef<number | undefined>(undefined)
+  const cancelHover = () => window.clearTimeout(hoverTimer.current)
+  useEffect(() => cancelHover, [])
+
+  const startHover = () => {
+    cancelHover()
+    hoverTimer.current = window.setTimeout(() => onHover(id), HOVER_DELAY_MS)
+  }
+
+  const endHover = () => {
+    cancelHover()
+    onHover(null)
+  }
+
   const onKey = (e: KeyboardEvent<SVGGElement>) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
@@ -30,11 +46,17 @@ export function Hotspot({ id, label, beacon, discovered, showHints = false, onHo
       role="button"
       tabIndex={0}
       aria-label={label}
-      onMouseEnter={() => onHover(id)}
-      onMouseLeave={() => onHover(null)}
-      onFocus={() => onHover(id)}
-      onBlur={() => onHover(null)}
-      onClick={() => onSelect(id)}
+      onMouseEnter={startHover}
+      onMouseLeave={endHover}
+      onFocus={(event) => {
+        cancelHover()
+        if (event.currentTarget.matches(':focus-visible')) onHover(id)
+      }}
+      onBlur={endHover}
+      onClick={() => {
+        endHover()
+        onSelect(id)
+      }}
       onKeyDown={onKey}
     >
       {children}

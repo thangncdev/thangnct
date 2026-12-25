@@ -52,12 +52,7 @@ import type { GuestbookEntry } from '../lib/firebase'
 import { soundEngine } from '../lib/soundEngine'
 import { SocialIcon } from './SocialIcons'
 import { ProductCrtPreview } from './ProductCrtPreview'
-import {
-  fetchChelseaSchedule,
-  getFallbackChelseaSchedule,
-  TORRES_MOMENTS,
-  type ChelseaScheduleData,
-} from '../lib/football'
+import { TORRES_MOMENTS } from '../lib/football'
 
 interface BaoCapCloseupsProps {
   activeModal: ModalType | null
@@ -148,18 +143,10 @@ export function BaoCapCloseups({
 
   // Chelsea FC & Fernando Torres #9 state
   const [footballTab, setFootballTab] = useState<'schedule' | 'torres'>('schedule')
-  const [chelseaData, setChelseaData] = useState<ChelseaScheduleData>(() => getFallbackChelseaSchedule())
   const [goalCelebration, setGoalCelebration] = useState(false)
 
   useEffect(() => {
-    if (activeModal !== 'football') return
-    let cancelled = false
-    void fetchChelseaSchedule().then((data) => {
-      if (!cancelled) setChelseaData(data)
-    })
-    return () => {
-      cancelled = true
-    }
+    if (activeModal !== 'football') setFootballTab('schedule')
   }, [activeModal])
 
   const handleCelebrateCampNou = () => {
@@ -1877,10 +1864,10 @@ export function BaoCapCloseups({
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dba111]/40 bg-[#022652] px-4 py-3 sm:px-5">
                 <div>
                   <div className="font-poster text-base font-bold tracking-[0.2em] text-[#f7da84] uppercase sm:text-lg">
-                    ⚽ CHELSEA FC · FERNANDO TORRES #9
+                    CHELSEA FC
                   </div>
                   <div className="font-mono-vn text-[10px] text-sky-200/80">
-                    KEEP THE BLUE FLAG FLYING HIGH · {chelseaData.isLive ? 'Trực tiếp · Ngoại hạng Anh' : 'Lịch tiêu biểu'}
+                    Đội nam · Tất cả giải đấu
                   </div>
                 </div>
 
@@ -1898,7 +1885,7 @@ export function BaoCapCloseups({
                         : 'text-sky-100/80 hover:text-white'
                     }`}
                   >
-                    Lịch thi đấu
+                    Lịch & kết quả
                   </button>
                   <button
                     type="button"
@@ -1912,7 +1899,7 @@ export function BaoCapCloseups({
                         : 'text-sky-100/80 hover:text-white'
                     }`}
                   >
-                    El Niño #9
+                    Torres #9
                   </button>
                 </div>
               </div>
@@ -1920,75 +1907,21 @@ export function BaoCapCloseups({
               <div className="retro-scroll flex-1 overflow-y-auto p-4 sm:p-5">
                 {footballTab === 'schedule' ? (
                   <div className="space-y-4">
-                    {/* Upcoming Fixtures */}
-                    <div>
-                      <div className="mb-2 flex items-center justify-between font-poster text-xs tracking-widest text-[#f7da84] uppercase">
-                        <span>TRẬN SẮP ĐÁ (GIỜ VIỆT NAM)</span>
-                        <span className="font-mono-vn text-[10px] text-sky-200/75">PREMIER LEAGUE</span>
-                      </div>
-                      <div className="space-y-2">
-                        {chelseaData.upcoming.map((m) => (
-                          <div
-                            key={m.id}
-                            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-300/20 bg-white/8 px-3.5 py-2.5"
-                          >
-                            <div className="min-w-0">
-                              <div className="text-sm font-bold text-white">
-                                <span className={m.isChelseaHome ? 'text-[#f7da84]' : ''}>{m.homeTeam}</span>
-                                <span className="mx-2 text-xs text-sky-300/70">vs</span>
-                                <span className={!m.isChelseaHome ? 'text-[#f7da84]' : ''}>{m.awayTeam}</span>
-                              </div>
-                              <div className="mt-0.5 text-[11px] text-sky-200/75">
-                                {m.isChelseaHome ? '🏟️ Sân nhà Stamford Bridge' : `✈️ ${m.venue}`}
-                              </div>
-                            </div>
-                            <div className="text-right font-mono-vn">
-                              <div className="text-xs font-bold text-[#f7da84]">{m.timeLabel}</div>
-                              <div className="text-[10px] text-sky-200/80">{m.dateLabel}</div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Recent Results */}
-                    <div>
-                      <div className="mb-2 font-poster text-xs tracking-widest text-sky-200/90 uppercase">
-                        KẾT QUẢ GẦN ĐÂY
-                      </div>
-                      <div className="space-y-2">
-                        {chelseaData.recent.map((m) => (
-                          <div
-                            key={m.id}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-white/12 bg-black/25 px-3.5 py-2.5 text-xs"
-                          >
-                            <div className="min-w-0 flex-1">
-                              <div className="font-semibold text-white">
-                                <span className={m.isChelseaHome ? 'text-[#f7da84]' : ''}>{m.homeTeam}</span>
-                                <span className="mx-2 rounded bg-white/12 px-2 py-0.5 font-mono-vn font-bold text-white">
-                                  {m.homeScore} – {m.awayScore}
-                                </span>
-                                <span className={!m.isChelseaHome ? 'text-[#f7da84]' : ''}>{m.awayTeam}</span>
-                              </div>
-                              <div className="mt-0.5 font-mono-vn text-[10px] text-sky-200/70">{m.dateLabel}</div>
-                            </div>
-                            {m.outcome && (
-                              <span
-                                className={`shrink-0 rounded-full px-2.5 py-0.5 font-mono-vn text-[10px] font-bold ${
-                                  m.outcome === 'W'
-                                    ? 'bg-emerald-400/20 text-emerald-300'
-                                    : m.outcome === 'D'
-                                      ? 'bg-amber-400/20 text-amber-200'
-                                      : 'bg-rose-400/20 text-rose-300'
-                                }`}
-                              >
-                                {m.outcome === 'W' ? 'THẮNG' : m.outcome === 'D' ? 'HÒA' : 'THUA'}
-                              </span>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
+                    <p className="border-l-2 border-[#dba111] pl-3 font-serif-vn text-sm leading-relaxed text-sky-50">
+                      Mình mê Chelsea, còn thần tượng trên sân cỏ của mình là Fernando Torres.
+                      Đến giờ, xem lại pha El Niño đi bóng qua Valdés ở Camp Nou, mình vẫn phải
+                      nhắc anh “sút đi!” dù biết thừa bóng sẽ vào.
+                    </p>
+                    <a
+                      href="https://www.chelseafc.com/en/matches/mens-fixtures-and-results"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-between gap-3 rounded-lg bg-[#f7da84] px-4 py-3 text-sm font-bold text-[#022652] hover:bg-[#ffe8a9] focus-visible:outline-2 focus-visible:outline-offset-4"
+                    >
+                      Xem lịch thi đấu và kết quả trên ChelseaFC.com
+                      <ExternalLink size={18} aria-hidden="true" className="shrink-0" />
+                      <span className="sr-only">(mở trong tab mới)</span>
+                    </a>
                   </div>
                 ) : (
                   <div className="space-y-4">

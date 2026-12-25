@@ -148,10 +148,10 @@ export const SCENE_ITEMS: Record<SceneHotspotId, SceneItemMeta> = {
   },
   football: {
     id: 'football',
-    title: 'Góc Chelsea FC & Fernando Torres #9',
-    actionLabel: 'Xem lịch thi đấu Chelsea & ký ức El Niño',
+    title: 'Lịch thi đấu Chelsea FC',
+    actionLabel: 'Xem lịch và kết quả',
     monologue:
-      'Chiếc áo số 9 Fernando Torres và màu xanh Stamford Bridge treo trang trọng trên tường. Bấm vào xem lịch thi đấu Chelsea và khoảnh khắc Camp Nou 90+2’!',
+      'Tờ lịch này giúp mình trả lời câu hỏi quan trọng nhất cuối tuần. Đêm nay được ngủ sớm hay Chelsea đá lúc ba giờ sáng?',
     focus: { x: 91, y: 39, zoom: 2.45 },
   },
 }

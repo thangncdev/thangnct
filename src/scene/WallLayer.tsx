@@ -303,50 +303,25 @@ function Certificate({ lite }: { lite: boolean }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Framed Chelsea FC & Fernando Torres #9 Tribute Poster on Right Wall */
-/* ------------------------------------------------------------------ */
-function ChelseaTorresFrame({ lite }: { lite: boolean }) {
+/* Chelsea matchday tear-off calendar */
+function ChelseaCalendar({ lite }: { lite: boolean }) {
   return (
-    <g transform="translate(1414 274)">
-      {/* Dark wooden frame */}
-      <g filter={lite ? undefined : 'url(#f-shadow-sm)'}>
-        <rect x="0" y="0" width="96" height="138" rx="3" fill="#1e2a3d" stroke="#0c1524" strokeWidth="1.6" />
-      </g>
-      {/* Royal Blue Chelsea Poster Canvas */}
-      <rect x="5" y="5" width="86" height="128" fill="#034694" />
-      <rect x="8" y="8" width="80" height="122" fill="none" stroke="#dba111" strokeWidth="1.2" opacity="0.85" />
-      {/* Subtle diagonal stadium floodlight rays */}
-      <polygon points="5,5 46,5 88,92 5,45" fill="#1e6bd6" opacity="0.28" />
-      {/* Top Club Header */}
-      <text x="48" y="21" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="8.5" fontWeight="700" fill="#f5d478" letterSpacing="1.8">
-        CHELSEA FC
-      </text>
-      {/* Stylized Royal Blue Matchday Jersey (#9 TORRES) */}
-      <path
-        d="M32,30 L40,27 Q48,32 56,27 L64,30 L76,42 L68,52 L63,47 V86 H33 V47 L28,52 L20,42 Z"
-        fill="#0a58b8"
-        stroke="#e8eff7"
-        strokeWidth="1.3"
-      />
-      {/* White Collar & Gold Shoulder Trim */}
-      <path d="M40,27 Q48,34 56,27" fill="none" stroke="#ffffff" strokeWidth="2.2" />
-      <line x1="33" y1="30" x2="22" y2="41" stroke="#dba111" strokeWidth="1.3" />
-      <line x1="63" y1="30" x2="74" y2="41" stroke="#dba111" strokeWidth="1.3" />
-      {/* TORRES name & iconic #9 */}
-      <text x="48" y="45" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="7.5" fontWeight="700" fill="#ffffff" letterSpacing="1.2">
-        TORRES
-      </text>
-      <text x="48" y="77" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="32" fontWeight="700" fill="#ffffff">
-        9
-      </text>
-      {/* Vintage 32-panel ball icon & motto */}
-      <circle cx="48" cy="102" r="7" fill="#f7f4eb" stroke="#182230" strokeWidth="1" />
-      <polygon points="48,98 51.5,100.5 50,104.5 46,104.5 44.5,100.5" fill="#182230" />
-      <text x="48" y="122" textAnchor="middle" fontFamily="Oswald, sans-serif" fontSize="7" fontWeight="600" fill="#f7e3a1" letterSpacing="1.2">
-        EL NIÑO · KTBFFH
-      </text>
-      {/* Brass tack at top */}
-      <circle cx="48" cy="2" r="2.6" fill="url(#g-gold)" />
+    <g transform="translate(1414 274) rotate(-2 48 0)" textAnchor="middle" fontFamily="Oswald, sans-serif" fontWeight="700">
+      <path d="M10 16 L48 0 L86 16" fill="none" stroke="#523821" strokeWidth="2" />
+      <circle cx="48" cy="1" r="3" fill="url(#g-gold)" />
+      <rect y="12" width="96" height="126" rx="3" fill="#092951" filter={lite ? undefined : 'url(#f-shadow-sm)'} />
+      <path d="M2 14 H94 V43 H2Z" fill="#034694" />
+      <text x="48" y="33" fill="#fff4d6" fontSize="14" letterSpacing="1">CHELSEA FC</text>
+      <rect x="5" y="44" width="86" height="89" fill="#c3a779" />
+      <path d="M5 41 H91 V120 L81 130 H5Z" fill="#fff2d3" />
+      <path d="M81 130 V120 H91Z" fill="#e2c696" />
+      {Array.from({ length: 9 }, (_, i) => (
+        <rect key={i} x={11 + i * 9} y="37" width="2.5" height="9" rx="1" fill="url(#g-gold)" stroke="#583d20" strokeWidth=".6" />
+      ))}
+      <text x="48" y="60" fill="#aa3524" fontSize="10" letterSpacing="1">LỊCH THI ĐẤU</text>
+      <text x="48" y="96" fontSize="32">⚽</text>
+      <path d="M10 103 H86" stroke="#af9167" strokeDasharray="2 2" />
+      <text x="48" y="119" fill="#073b7a" fontSize="10" letterSpacing="1">THE BLUES</text>
     </g>
   )
 }
@@ -606,8 +581,8 @@ export const WallLayer = memo(function WallLayer({
         <Certificate lite={lite} />
       </Hotspot>
 
-      <Hotspot {...props} id="football" label="Góc Chelsea FC & Fernando Torres #9 — Lịch thi đấu bóng đá" beacon={[1462, 286]}>
-        <ChelseaTorresFrame lite={lite} />
+      <Hotspot {...props} id="football" label="Lịch thi đấu Chelsea FC, kết quả và Fernando Torres" beacon={[1504, 289]}>
+        <ChelseaCalendar lite={lite} />
       </Hotspot>
     </svg>
   )
